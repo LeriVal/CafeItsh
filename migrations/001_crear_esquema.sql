@@ -25,7 +25,7 @@ CREATE TABLE usuario (
   activo        BOOLEAN NOT NULL DEFAULT TRUE,
   rol_id        INTEGER NOT NULL,
   creado_en     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_usuario_rol FOREIGN KEY (rol_id) REFERENCES rol(id)
 ) ENGINE=InnoDB;
 
@@ -39,7 +39,7 @@ CREATE TABLE platillo (
   descripcion TEXT,
   activo      BOOLEAN NOT NULL DEFAULT TRUE,
   creado_en   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
@@ -96,7 +96,7 @@ CREATE TABLE pedido (
   total             NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (total >= 0),
   creado_por        INTEGER,
   creado_en         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  actualizado_en    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CHECK (
     (tipo = 'anticipado' AND usuario_id IS NOT NULL AND fecha_recoleccion IS NOT NULL)
     OR (tipo = 'mostrador')
@@ -183,21 +183,3 @@ CREATE INDEX idx_historial_pedido ON pedido_estado_historial(pedido_id);
 CREATE INDEX idx_pago_pedido ON pago(pedido_id);
 CREATE INDEX idx_notificacion_pendiente
   ON notificacion(estado_envio);
-
--- ============================================================
--- Triggers: mantener actualizado_en al actualizar
--- ============================================================
-DROP TRIGGER IF EXISTS trg_usuario_actualizado;
-CREATE TRIGGER trg_usuario_actualizado
-  BEFORE UPDATE ON usuario
-  FOR EACH ROW SET NEW.actualizado_en = CURRENT_TIMESTAMP;
-
-DROP TRIGGER IF EXISTS trg_platillo_actualizado;
-CREATE TRIGGER trg_platillo_actualizado
-  BEFORE UPDATE ON platillo
-  FOR EACH ROW SET NEW.actualizado_en = CURRENT_TIMESTAMP;
-
-DROP TRIGGER IF EXISTS trg_pedido_actualizado;
-CREATE TRIGGER trg_pedido_actualizado
-  BEFORE UPDATE ON pedido
-  FOR EACH ROW SET NEW.actualizado_en = CURRENT_TIMESTAMP;
