@@ -1,4 +1,4 @@
-# Phase 0 Research: Rediseño UI por Rol (Sprint 6)
+# Phase 0 Research: Rediseño UI por Rol (Sprint 7)
 
 **Feature**: `specs/007-ui-redesign/` | **Date**: 2026-10-14
 

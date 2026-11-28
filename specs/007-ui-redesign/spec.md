@@ -1,4 +1,4 @@
-# Feature Specification: Rediseño UI por Rol (Sprint 6)
+# Feature Specification: Rediseño UI por Rol (Sprint 7)
 
 **Feature Branch**: `007-ui-redesign`
 
@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Sprint 6 — aplicar los diseños de desing/ (cliente, cocina, operativo) como rediseño solo-frontend conciliado con el código real y la constitución. Sin backend nuevo salvo exponer la hora de recogida en la cola de cocina (campo de lectura). Nada fuera del MVP."
+**Input**: User description: "Sprint 7 — aplicar los diseños de desing/ (cliente, cocina, operativo) como rediseño solo-frontend conciliado con el código real y la constitución. Sin backend nuevo salvo exponer la hora de recogida en la cola de cocina (campo de lectura). Nada fuera del MVP."
 
 **Docs base**: `desing/diseño-cliente.md`, `desing/diseño-cocina.md`, `desing/diseño-operativo.md` (propuestas; manda la constitución en conflicto).
 
@@ -17,7 +17,8 @@
 - **C3**: Rutas actuales se conservan (`/pedido/nuevo`, `/pedido/:id`); el rediseño adapta visuales y pasos, no renombra rutas.
 - **C4**: Sin "Pendiente tras cobro fallido" ni "Cancelar pedido" de cliente: incompatibles con la creación transaccional; fuera de alcance.
 - **C5**: Carrito persistente en dispositivo: se adopta (mejora sin backend).
-- **C6**: Hora de recogida en cola de cocina: se expone como campo de lectura (único cambio backend, sin migración ni endpoint nuevo).
+- **C6**: Hora de recogida en cola de cocina: se expone como campo de lectura (sin migración).
+- **C7** (enmienda 2026-11-02, hallazgo H-01): la caja necesita verificar un pedido por folio en mostrador. Se acepta una lectura operativa: `GET /api/pedidos/folio/:numero` (solo cajero y administrador) y acceso de lectura del cajero a `GET /api/pedidos/:id`. Ambas devuelven 404 sin distinguir existencia y no modifican datos.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -169,8 +170,9 @@ navegación a las tres secciones sin perder funcionalidad.
   conservando toda la funcionalidad actual de sus secciones.
 - **FR-006**: Todo control interactivo MUST medir ≥44 px; cifras y folios en
   tipografía destacada; estados con `StatusBadge`.
-- **FR-007**: Único cambio backend permitido: exponer `fechaRecoleccion` de
-  lectura en `GET /api/cocina/cola`. Nada más.
+- **FR-007**: Cambios backend permitidos, todos de lectura y sin migración:
+  exponer `fechaRecoleccion` en `GET /api/cocina/cola` (C6) y la lectura
+  operativa por folio de caja (C7). Nada más.
 - **FR-008**: Nada marcado [Fuera de alcance] en `desing/` MUST implementarse
   (imágenes, push, pagos con tarjeta, descuentos, historial, métricas,
   favoritos, sonidos, impresión).

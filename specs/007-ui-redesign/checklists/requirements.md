@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Rediseño UI por Rol (Sprint 6)
+# Specification Quality Checklist: Rediseño UI por Rol (Sprint 7)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-10-14

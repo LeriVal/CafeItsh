@@ -1,4 +1,4 @@
-# Tasks: Rediseño UI por Rol (Sprint 6)
+# Tasks: Rediseño UI por Rol (Sprint 7)
 
 **Input**: Design documents from `/specs/007-ui-redesign/`
 
@@ -83,10 +83,18 @@ US5 admin).
 
 ## Phase 7: Polish
 
-- [ ] T011 [P] `typecheck` + `test` + `build` en verde (ambos)
-- [ ] T012 quickstart §demo por rol + auditoría 44 px + SC-005 (cero fuera de
+- [x] T011 [P] `typecheck` + `test` + `build` en verde (ambos)
+- [x] T012 quickstart §demo por rol + auditoría 44 px + SC-005 (cero fuera de
   alcance)
-- [ ] T013 Marcar Sprint 6 en `docs/sprints.md` solo tras demo aprobada
+- [ ] T013 Marcar Sprint 7 en `docs/sprints.md` solo tras demo aprobada
+
+## Phase 8: Aseguramiento de calidad (2026-11-02)
+
+- [x] T014 Enmienda C7 (lectura por folio de caja) en `spec.md`, `plan.md` y
+  `contracts/ui.md` (hallazgo H-01)
+- [x] T015 Pruebas faltantes: persistencia del carrito (T003) y aviso de fallo
+  de red en cocina (hallazgos H-03 y H-04)
+- [x] T016 `docs/aseguramiento-calidad-sprint-7.md` completo
 
 ## Dependencies & Execution Order
 

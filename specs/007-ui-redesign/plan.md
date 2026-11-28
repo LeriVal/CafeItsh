@@ -1,4 +1,4 @@
-# Implementation Plan: Rediseño UI por Rol (Sprint 6)
+# Implementation Plan: Rediseño UI por Rol (Sprint 7)
 
 **Branch**: `007-ui-redesign` | **Date**: 2026-10-14 | **Spec**: [spec.md](spec.md)
 
@@ -14,7 +14,8 @@ Navegación unificada (drawer + bottom bar con badges), caja en 4 subrutas con
 catálogo operable, cliente con búsqueda/filtros y carrito persistente,
 cocina enriquecida con horas y origen, y landing de admin. Enfoque: shell
 compartido, badges con datos existentes, captura de caja aislada, filtros
-derivados, y un solo campo de lectura nuevo en backend.
+derivados, y dos cambios de lectura en backend (`fechaRecoleccion` y búsqueda
+por folio de caja, enmienda C7).
 
 ## Technical Context
 
@@ -65,7 +66,8 @@ specs/007-ui-redesign/
 ```text
 backend/
   src/services/cocina.ts       # + fechaRecoleccion en cola
-  tests/integration/cocina.test.ts  # + assert del campo
+  src/{routes,controllers,services}/pedidos.ts  # + lectura por folio (C7)
+  tests/integration/{cocina,folio}.test.ts
 
 frontend/
   src/
