@@ -78,7 +78,7 @@ export default function ResumenCobro() {
               <span className="flex items-center gap-3">
                 <strong>${(i.precio * i.cantidad).toFixed(2)}</strong>
                 <button
-                  className="text-sm font-bold text-error"
+                  className="min-h-[44px] min-w-[44px] text-sm font-bold text-error"
                   type="button"
                   onClick={() => quitar(i.menuDiaId)}
                   aria-label={`Quitar ${i.nombre}`}

@@ -204,22 +204,26 @@ export default function MenuDia() {
                       />
                     </td>
                     <td className="p-3">
-                      <input
-                        type="checkbox"
-                        checked={l.disponible}
-                        onChange={(e) => void modificar(l.id, { disponible: e.target.checked })}
-                        className="h-5 w-5"
-                        aria-label={`Disponibilidad de ${l.platillo.nombre}`}
-                      />
+                      <label className="flex min-h-[44px] min-w-[44px] items-center justify-center">
+                        <input
+                          type="checkbox"
+                          checked={l.disponible}
+                          onChange={(e) => void modificar(l.id, { disponible: e.target.checked })}
+                          className="h-5 w-5"
+                          aria-label={`Disponibilidad de ${l.platillo.nombre}`}
+                        />
+                      </label>
                     </td>
                     <td className="p-3">
-                      <input
-                        type="checkbox"
-                        checked={l.especial}
-                        onChange={(e) => void modificar(l.id, { especial: e.target.checked })}
-                        className="h-5 w-5"
-                        aria-label={`Especial ${l.platillo.nombre}`}
-                      />
+                      <label className="flex min-h-[44px] min-w-[44px] items-center justify-center">
+                        <input
+                          type="checkbox"
+                          checked={l.especial}
+                          onChange={(e) => void modificar(l.id, { especial: e.target.checked })}
+                          className="h-5 w-5"
+                          aria-label={`Especial ${l.platillo.nombre}`}
+                        />
+                      </label>
                     </td>
                     <td className="p-3">
                       <button

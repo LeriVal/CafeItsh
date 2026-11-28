@@ -98,6 +98,18 @@ describe('cocina', () => {
     expect(screen.getByText(/¡retrasado!/i)).toBeInTheDocument()
   })
 
+  it('fallo de red muestra aviso y deja el sondeo programado', async () => {
+    const spyInterval = vi.spyOn(globalThis, 'setInterval')
+    mockFetch((u) => {
+      if (u.includes('/api/cocina/cola')) throw new TypeError('Failed to fetch')
+      throw new Error(u)
+    })
+    conRol(<Cocina />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/sin conexión/i)
+    expect(spyInterval).toHaveBeenCalledWith(expect.any(Function), 10_000)
+    spyInterval.mockRestore()
+  })
+
   it('avanzar estado refresca y hay sondeo programado', async () => {
     const user = userEvent.setup()
     const spyInterval = vi.spyOn(globalThis, 'setInterval')
@@ -171,6 +183,8 @@ describe('caja', () => {
     await waitFor(() => {
       expect(screen.getByRole('link', { name: /capturar pedido/i })).toBeInTheDocument()
     })
-    expect(screen.getByRole('link', { name: /entregas/i }).textContent).toContain('1 por entregar')
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /entregas/i }).textContent).toContain('1 por entregar')
+    })
   })
 })
