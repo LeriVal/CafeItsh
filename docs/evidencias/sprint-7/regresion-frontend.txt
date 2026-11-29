@@ -1,0 +1,8 @@
+Cierre del sprint 7 (2026-11-02, rama main, commit a135f10 + cambios locales)
+Comandos: npm run typecheck ; npm test ; npm run build   (carpeta frontend/)
+
+typecheck: sin errores
+ Test Files  11 passed (11)
+      Tests  36 passed (36)
+   Duration  31.71s
+build: built in 420ms

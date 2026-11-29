@@ -1,0 +1,6 @@
+Linea base ANTES del sprint 7 (reconstruida el 2026-11-02 sobre el commit f9dc931, worktree aparte)
+Comando: npm test   (carpeta frontend/)
+
+ Test Files  5 passed (5)
+      Tests  16 passed (16)
+   Duration  5.91s

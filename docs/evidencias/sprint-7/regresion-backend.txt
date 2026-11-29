@@ -1,0 +1,7 @@
+Cierre del sprint 7 (2026-11-02, rama main, commit a135f10 + cambios locales)
+Comandos: npm run typecheck ; npm test   (carpeta backend/)
+
+typecheck: sin errores
+ Test Files  12 passed (12)
+      Tests  77 passed (77)
+   Duration  28.62s
