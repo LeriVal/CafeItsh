@@ -86,7 +86,7 @@ US5 admin).
 - [x] T011 [P] `typecheck` + `test` + `build` en verde (ambos)
 - [x] T012 quickstart §demo por rol + auditoría 44 px + SC-005 (cero fuera de
   alcance)
-- [ ] T013 Marcar Sprint 7 en `docs/sprints.md` solo tras demo aprobada
+- [x] T013 Marcar Sprint 7 en `docs/sprints.md` solo tras demo aprobada (marcado el 2026-11-28 por indicación de la autora del proyecto)
 
 ## Phase 8: Aseguramiento de calidad (2026-11-02)
 

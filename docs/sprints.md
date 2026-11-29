@@ -2,7 +2,7 @@
 
 **Creado**: 2026-10-11
 **Spec maestra**: `specs/001-pedidos-anticipados-cafeteria/spec.md`
-**Duración**: 5 sprints × 2 semanas (10 semanas)
+**Duración**: 7 sprints (sprints 1 a 5 de 2 semanas; sprints 6 y 7 de calidad y rediseño, cierre el 2026-11-30)
 
 Cada sprint es una feature independiente de speckit con su propio directorio
 `specs/00N-*/`. La spec maestra (001) define el producto completo; cada spec de
@@ -27,7 +27,10 @@ sprint es un subconjunto trazable de ella (historias, FRs y criterios).
 | 3 | 5–6 (2026-11-10 → 11-23) | `specs/004-advance-orders-payment/` | US1 | FR-009…FR-014 (estados Pendiente/Pagado) | Flujo alumno: menú → pedido → pago anticipado ✅ (2026-10-13) |
 | 4 | 7–8 (2026-11-24 → 12-07) | `specs/005-counter-kitchen/` | US4 + US3 | FR-015, FR-016, FR-018…FR-022 | Cajero captura mostrador; cocina procesa en pantalla ✅ (2026-10-13) |
 | 5 | 9–10 (2026-12-08 → 12-21) | `specs/006-order-tracking-notifications/` | US2 + pulido | FR-017, FR-023…FR-029 | Notificación de pedido listo + demo completa ✅ (2026-10-13) |
-| 7 | 11–12 | `specs/007-ui-redesign/` | Rediseño UI por rol | — | Drawer + bottom bar, caja/cliente/cocina/admin según `desing/` |
+| 6 | 2026-11-20 → 11-24 | — (sin carpeta en `specs/`) | Calidad del MVP | FR-024, FR-025 | Matriz de calidad y correcciones del MVP ✅ (2026-11-28) |
+| 7 | 2026-11-25 → 11-29 | `specs/007-ui-redesign/` | Rediseño UI por rol | FR-026, FR-027 | Drawer + bottom bar, caja/cliente/cocina/admin según `desing/` ✅ (2026-11-28, cierre indicado por la autora del proyecto) |
+
+> El Sprint 6 no tiene carpeta propia: su registro es `docs/matriz-calidad*.md`. En commits antiguos el rediseño de UI aparece como "sprint6"; es el Sprint 7.
 
 > Las fechas son estimadas; se ajustan al calendario real del plantel.
 
