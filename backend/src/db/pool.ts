@@ -13,4 +13,13 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   charset: 'utf8mb4',
+  // El código asume UTC al leer y escribir fechas (toISOString, creado_en, fecha_recoleccion).
+  // Sin esto, un MySQL o un Node en otra zona horaria (p. ej. America/Mexico_City en local)
+  // desplaza 6 h la hora de recogida y el tiempo de espera de la cocina.
+  timezone: 'Z',
+})
+
+// NOW() y los DEFAULT CURRENT_TIMESTAMP de cada sesión también deben ir en UTC.
+pool.pool.on('connection', (conexion) => {
+  conexion.query("SET time_zone = '+00:00'")
 })
