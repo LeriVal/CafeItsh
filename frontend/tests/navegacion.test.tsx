@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import AppShell from '../src/components/AppShell'
 import { BottomBarCliente } from '../src/components/BottomBar'
+import ProtectedRoute from '../src/components/ProtectedRoute'
 import { AuthProvider } from '../src/lib/auth'
 import { CartProvider } from '../src/lib/carrito'
 
@@ -77,5 +78,46 @@ describe('navegación', () => {
     mockAuth()
     renderShell(<BottomBarCliente />)
     expect(await screen.findByLabelText('1 listos para recoger')).toBeInTheDocument()
+  })
+
+  describe('menú lateral plegable por usuario', () => {
+    function renderProtegido() {
+      localStorage.setItem('itsh.token', 'tok')
+      return render(
+        <MemoryRouter initialEntries={['/menu']}>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
+                <Route
+                  path="/menu"
+                  element={
+                    <ProtectedRoute allowed={['usuario']}>
+                      <AppShell>
+                        <p>CONTENIDO</p>
+                      </AppShell>
+                    </ProtectedRoute>
+                  }
+                />
+              </Routes>
+            </CartProvider>
+          </AuthProvider>
+        </MemoryRouter>,
+      )
+    }
+
+    it('una cuenta nueva no hereda el menú plegado de otra cuenta', async () => {
+      mockAuth()
+      localStorage.setItem('menuLateralColapsado:7', '1') // otra persona lo plegó
+      localStorage.setItem('menuLateralColapsado', '1') // clave global de la versión anterior
+      renderProtegido()
+      expect(await screen.findByRole('button', { name: 'Contraer menú lateral' })).toBeInTheDocument()
+    })
+
+    it('la misma cuenta conserva su preferencia de menú plegado', async () => {
+      mockAuth()
+      localStorage.setItem('menuLateralColapsado:9', '1') // el usuario 9 lo había plegado
+      renderProtegido()
+      expect(await screen.findByRole('button', { name: 'Expandir menú lateral' })).toBeInTheDocument()
+    })
   })
 })

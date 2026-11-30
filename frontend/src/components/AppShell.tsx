@@ -22,13 +22,14 @@ export default function AppShell({
   const { usuario, logout } = useAuth()
   const navigate = useNavigate()
   const [abierto, setAbierto] = useState(false)
-  const [colapsado, setColapsado] = useState(
-    () => localStorage.getItem('menuLateralColapsado') === '1',
-  )
+  // La preferencia de menú plegado es por usuario: si no, al cambiar de cuenta el menú
+  // aparecía plegado (solo iconos) y parecía que no se mostraba.
+  const claveColapso = `menuLateralColapsado:${usuario?.id ?? 'anonimo'}`
+  const [colapsado, setColapsado] = useState(() => localStorage.getItem(claveColapso) === '1')
 
   function alternarColapso() {
     setColapsado((c) => {
-      localStorage.setItem('menuLateralColapsado', c ? '0' : '1')
+      localStorage.setItem(claveColapso, c ? '0' : '1')
       return !c
     })
   }
