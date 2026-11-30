@@ -32,6 +32,8 @@ sprint es un subconjunto trazable de ella (historias, FRs y criterios).
 
 > El Sprint 6 no tiene carpeta propia: su registro es `docs/matriz-calidad*.md`. En commits antiguos el rediseño de UI aparece como "sprint6"; es el Sprint 7.
 
+> El 2026-11-30, después del cierre del Sprint 7, se aplicó un rediseño de identidad visual (paleta café, tipografía, iconos Material, menú lateral plegable y login con ilustración) sin crear un sprint nuevo. Es un cambio visual sobre las pantallas del Sprint 7 y no agrega funcionalidad; su referencia es `docs/DESIGN.md`.
+
 > Las fechas son estimadas; se ajustan al calendario real del plantel.
 
 ---

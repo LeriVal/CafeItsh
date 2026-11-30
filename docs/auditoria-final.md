@@ -46,10 +46,29 @@ Antes del recorrido, la API del sitio devolvía "Ocurrió un error inesperado" a
 
 Estos puntos requieren a una persona y no hay evidencia generada en esta auditoría:
 
-- Medición de tiempos de caja y de cliente (SC-001 y SC-002).
+- Medición de tiempos de caja y de cliente (SC-001 y SC-002): se hará cuando una o más personas hagan las pruebas en la cafetería del ITSH.
 - Demo del Sprint 7 con la patrocinadora: el cierre se registró por indicación de la autora del proyecto, sin acta de la demo.
 - Defectos D-01 y D-02 de la matriz de calidad (`docs/matriz-calidad*.md`): no se modificó el código de autenticación ni se añadió la prueba de concurrencia en esta auditoría.
 
 ## 4. Conclusión
 
 El código está en verde, sin regresiones, y el flujo completo funciona en la aplicación desplegada. Los puntos de la sección 3.1 (tiempos, acta de la demo y defectos D-01 y D-02) deben conservarse como observaciones al entregar.
+
+## 5. Actualización del 30 de noviembre
+
+Las secciones 1 a 4 conservan el registro del 28 de noviembre. Después de esa fecha cambió lo siguiente.
+
+**Verificaciones del 30 de noviembre** (desde el paquete de cada uno):
+
+| Paquete | `typecheck` | `test` | `build` |
+|---|---|---|---|
+| `backend/` | Sin errores | 14 archivos y 87 pruebas aprobadas, 0 fallidas | Sin errores |
+| `frontend/` | Sin errores | 12 archivos y 42 pruebas aprobadas, 0 fallidas | Sin errores |
+
+El aumento respecto al 28 de noviembre (de 77 a 87 pruebas en el backend y de 36 a 42 en el frontend) corresponde a tres commits del 30 de noviembre: respuesta 400 ante JSON inválido, límite de intentos en el inicio de sesión y aceptación obligatoria del aviso de privacidad (`885243b`, `235430a`, `4160fe7`). No es una regresión.
+
+**Rediseño de identidad visual** (posterior al Sprint 7 y sin sprint propio, a petición de la autora del proyecto): paleta en tonos café con acento maíz, tipografía Bricolage Grotesque y Figtree, iconos Material Symbols, menú lateral café plegable, pedidos como tickets con folio, login con ilustración y pantallas de error con la misma identidad. Se entregó en los commits `ce8140f`, `f4d0b4d`, `5b0930c` y `c39a524`, y la referencia vigente es `docs/DESIGN.md`. No agregó pruebas: el cambio es visual y las pruebas existentes siguen en verde.
+
+**Revisión de pantallas** (entorno local, 30 de noviembre): recorrido en escritorio y en vista móvil por los cuatro roles, con el flujo completo de un pedido (cliente, cocina, caja y entrega), validaciones de error, acceso sin permisos y ruta inexistente, sin errores de consola. Hallazgos corregidos: los botones de «Caja» y «Entregas» se iluminaban a la vez en el menú lateral, el folio se partía en dos líneas en el ticket de cobro y la página «no encontrada» no tenía identidad. En el sitio desplegado solo se comprobó la pantalla de inicio de sesión; las pantallas internas no se revisaron en producción.
+
+**Limitaciones que se mantienen:** las capturas de `docs/evidencias/recorrido/` son del 28 de noviembre y muestran el diseño anterior; las descripciones de algunos platillos muestran `??` en lugar de acentos por la codificación de los datos de la base, no por el diseño.
