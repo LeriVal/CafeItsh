@@ -55,6 +55,11 @@ h3,
   letter-spacing: -0.015em;
 }
 
+/* Casillas, radios y controles nativos con el café de la marca (si no, salen en azul). */
+:root {
+  accent-color: var(--color-primary);
+}
+
 :focus-visible {
   outline: 3px solid var(--color-maiz);
   outline-offset: 2px;
