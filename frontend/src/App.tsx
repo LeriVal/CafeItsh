@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
+import Icon from './components/Icon'
 import { BottomBarCliente } from './components/BottomBar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './lib/auth'
@@ -48,8 +49,20 @@ export default function App() {
         <Route
           path="*"
           element={
-            <main className="mx-auto max-w-xl p-6">
-              <h1 className="font-display text-xl font-bold">Página no encontrada</h1>
+            <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center p-6">
+              <div className="card overflow-hidden !p-0">
+                <div className="cenefa" aria-hidden="true" />
+                <div className="p-6">
+                  <Icon name="coffee" className="text-primary !text-[40px]" />
+                  <h1 className="mt-2 font-display text-3xl font-extrabold">Página no encontrada</h1>
+                  <p className="mt-2 text-ink-soft">
+                    Esta dirección no existe o ya no está disponible.
+                  </p>
+                  <Link className="btn-primary mt-6" to="/">
+                    Ir al inicio
+                  </Link>
+                </div>
+              </div>
             </main>
           }
         />

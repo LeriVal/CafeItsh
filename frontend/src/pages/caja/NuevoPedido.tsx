@@ -46,7 +46,7 @@ export default function NuevoPedido() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-xl font-bold">Nuevo pedido</h1>
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Nuevo pedido</h1>
 
       {error && (
         <p role="alert" className="input-error">
@@ -100,11 +100,11 @@ export default function NuevoPedido() {
           {visibles.map((l) => {
             const enCaptura = items.find((i) => i.menuDiaId === l.id)
             return (
-              <article key={l.id} className="card flex flex-col gap-2">
+              <article key={l.id} className="card flex flex-col gap-2 transition duration-150 hover:border-primary">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-display text-lg font-bold">{l.platillo.nombre}</h2>
                   {l.especial && (
-                    <span className="rounded-full bg-espresso px-3 py-1 text-xs font-bold text-white">
+                    <span className="shrink-0 rounded-md bg-maiz px-2.5 py-1 text-xs font-extrabold text-ink">
                       Especial
                     </span>
                   )}

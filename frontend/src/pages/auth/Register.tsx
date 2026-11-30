@@ -54,8 +54,8 @@ export default function Register() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center p-6">
-      <div className="card">
-        <h1 className="font-display text-2xl font-bold">Crear cuenta</h1>
+      <div className="card overflow-hidden !p-0"><div className="cenefa" aria-hidden="true" /><div className="p-6">
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">Crear cuenta</h1>
         <p className="mt-1 text-sm text-ink-soft">Para alumnos y docentes de la cafetería</p>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
           <div>
@@ -118,7 +118,7 @@ export default function Register() {
         <p className="mt-2 text-sm text-ink-soft">
           ¿Ya tienes cuenta? <Link className="font-bold text-primary" to="/login">Inicia sesión</Link>
         </p>
-      </div>
+      </div></div>
     </main>
   )
 }

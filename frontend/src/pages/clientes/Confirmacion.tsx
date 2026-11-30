@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api } from '../../lib/api'
 import StatusBadge from '../../components/StatusBadge'
+import Icon from '../../components/Icon'
 
 interface PedidoDetalle {
   id: number
@@ -49,10 +50,10 @@ export default function Confirmacion() {
     : '—'
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="card">
-        <p className="text-sm font-bold text-primary">¡Pedido confirmado!</p>
-        <h1 className="font-mono font-display text-3xl font-bold">{pedido.numero}</h1>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <section className="ticket">
+        <p className="flex items-center gap-1.5 text-sm font-bold text-primary"><Icon name="check_circle" className="!text-[20px]" />¡Pedido confirmado!</p>
+        <h1 className="folio text-5xl">{pedido.numero}</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Estado: <StatusBadge estado={pedido.estado} /> · Recogida: {recogida}
         </p>
@@ -62,7 +63,7 @@ export default function Confirmacion() {
       </section>
 
       <section className="card">
-        <h2 className="font-bold">Detalle</h2>
+        <h2 className="font-display text-xl font-bold">Detalle</h2>
         <ul className="mt-2 flex flex-col gap-2">
           {pedido.detalle.map((d) => (
             <li key={d.menuDiaId} className="flex justify-between text-sm">

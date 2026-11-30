@@ -20,7 +20,7 @@ export default function Checkout() {
   if (items.length === 0 && pedidoPendiente === null) {
     return (
       <section className="card">
-        <h1 className="font-display text-xl font-bold">Tu pedido está vacío</h1>
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">Tu pedido está vacío</h1>
         <p className="mt-2 text-ink-soft">Agrega platillos desde el menú para continuar.</p>
         <Link className="btn-primary mt-4 inline-flex items-center justify-center" to="/menu">
           Ver menú
@@ -78,8 +78,8 @@ export default function Checkout() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-xl font-bold">Confirmar pedido</h1>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Confirmar pedido</h1>
 
       {error && (
         <p role="alert" className="input-error">
@@ -88,7 +88,7 @@ export default function Checkout() {
       )}
 
       <section className="card">
-        <h2 className="font-bold">Resumen</h2>
+        <h2 className="font-display text-xl font-bold">Resumen</h2>
         <ul className="mt-2 flex flex-col gap-2">
           {items.map((i) => (
             <li key={i.menuDiaId} className="flex justify-between text-sm">

@@ -46,7 +46,7 @@ export default function MisPedidos() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-xl font-bold">
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">
           Mis pedidos {pedidos.length > 0 && <span>({activos} activo{activos === 1 ? '' : 's'})</span>}
         </h1>
         <Link className="btn-secondary min-h-[44px] text-sm" to="/menu">
@@ -61,8 +61,8 @@ export default function MisPedidos() {
       )}
 
       {avisos.map((a) => (
-        <section key={a.id} className="card border-2 border-status-ready" aria-label="Aviso de pedido listo">
-          <p className="font-bold text-status-ready">
+        <section key={a.id} className="card border-2 border-primary bg-primary-container" aria-label="Aviso de pedido listo">
+          <p className="font-bold text-primary">
             ¡Tu pedido {a.numero} está listo para recoger!
           </p>
           <button
@@ -84,11 +84,11 @@ export default function MisPedidos() {
           </p>
         </section>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {pedidos.map((p) => (
-            <article key={p.id} className="card">
+            <article key={p.id} className="ticket">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-bold">{p.numero}</h2>
+                <h2 className="folio text-3xl">{p.numero}</h2>
                 <StatusBadge estado={p.estado} />
               </div>
               <p className="mt-1 text-sm text-ink-soft">

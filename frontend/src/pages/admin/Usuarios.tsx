@@ -72,7 +72,7 @@ export default function Usuarios() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-xl font-bold">Usuarios operativos</h1>
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Usuarios operativos</h1>
 
       {error && (
         <p role="alert" className="input-error">
@@ -82,7 +82,7 @@ export default function Usuarios() {
       {aviso && <p className="text-sm text-primary">{aviso}</p>}
 
       <section className="card">
-        <h2 className="font-bold">Crear cajero o cocinero</h2>
+        <h2 className="font-display text-xl font-bold">Crear cajero o cocinero</h2>
         <form onSubmit={crear} className="mt-4 grid gap-4 md:grid-cols-2" noValidate>
           <div>
             <label className="input-label" htmlFor="u-nombre">Nombre</label>
@@ -140,7 +140,7 @@ export default function Usuarios() {
 
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-bold">Cuentas ({visibles.length})</h2>
+          <h2 className="font-display text-xl font-bold">Cuentas ({visibles.length})</h2>
           <input
             className="input-field max-w-xs"
             placeholder="Buscar por nombre, correo o rol"

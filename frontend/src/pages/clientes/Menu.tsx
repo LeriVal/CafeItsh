@@ -4,6 +4,7 @@ import { ApiError } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
 import { fetchMenu } from '../../lib/menu'
 import type { MenuDia } from '../../lib/menu'
+import Icon from '../../components/Icon'
 
 function formatoPrecio(precio: string): string {
   const n = Number(precio)
@@ -38,7 +39,7 @@ export default function Menu() {
   if (!menu || menu.lineas.length === 0) {
     return (
       <section className="card">
-        <h1 className="font-display text-xl font-bold">Menú del día</h1>
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">Menú del día</h1>
         <p className="mt-2 text-ink-soft">
           Aún no hay menú publicado para hoy. Vuelve más tarde.
         </p>
@@ -56,8 +57,8 @@ export default function Menu() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-xl font-bold">Menú del día</h1>
-        <p className="text-sm text-ink-soft">¡Buen día! Tu café, en buenas manos.</p>
+        <h1 className="font-display text-4xl font-extrabold">Menú del día</h1>
+        <p className="mt-1 text-ink-soft">¡Buen día! Tu café, en buenas manos.</p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -71,7 +72,7 @@ export default function Menu() {
         {categorias.length > 0 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Categorías">
             <button
-              className={`min-h-[44px] rounded-full px-4 text-sm font-bold ${categoria === '' ? 'bg-primary text-on-primary' : 'border border-outline-soft'}`}
+              className={`chip ${categoria === '' ? 'bg-ink text-white' : 'border-2 border-outline-soft bg-card hover:border-ink'}`}
               type="button"
               onClick={() => setCategoria('')}
             >
@@ -80,7 +81,7 @@ export default function Menu() {
             {categorias.map((c) => (
               <button
                 key={c}
-                className={`min-h-[44px] rounded-full px-4 text-sm font-bold ${categoria === c ? 'bg-primary text-on-primary' : 'border border-outline-soft'}`}
+                className={`chip ${categoria === c ? 'bg-ink text-white' : 'border-2 border-outline-soft bg-card hover:border-ink'}`}
                 type="button"
                 onClick={() => setCategoria(categoria === c ? '' : c)}
               >
@@ -96,16 +97,16 @@ export default function Menu() {
           <p className="text-ink-soft">Sin resultados para ‘{texto}’.</p>
         </section>
       ) : (
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {visibles.map((l) => (
           <article
             key={l.id}
-            className={`card flex flex-col gap-2 ${l.disponible ? '' : 'opacity-70'}`}
+            className={`card flex flex-col gap-2 transition duration-150 ${l.disponible ? 'hover:border-primary' : 'opacity-60'}`}
           >
             <div className="flex items-start justify-between gap-2">
-              <h2 className="font-display text-lg font-bold">{l.platillo.nombre}</h2>
+              <h2 className="font-display text-xl font-bold leading-tight">{l.platillo.nombre}</h2>
               {l.especial && (
-                <span className="rounded-full bg-espresso px-3 py-1 text-xs font-bold text-white">
+                <span className="shrink-0 rounded-md bg-maiz px-2.5 py-1 text-xs font-extrabold text-ink">
                   Especial del día
                 </span>
               )}
@@ -114,7 +115,7 @@ export default function Menu() {
               <p className="text-sm text-ink-soft">{l.platillo.descripcion}</p>
             )}
             <div className="mt-auto flex items-center justify-between pt-2">
-              <strong className="font-display text-xl font-bold">
+              <strong className="font-display text-3xl font-extrabold text-primary">
                 {formatoPrecio(l.precio)}
               </strong>
               {l.disponible ? (
@@ -138,6 +139,7 @@ export default function Menu() {
                       }
                       aria-label={`Agregar ${l.platillo.nombre}`}
                     >
+                      <Icon name="add_shopping_cart" className="mr-2" />
                       Agregar
                     </button>
                   )
@@ -150,7 +152,7 @@ export default function Menu() {
                       onClick={() => fijarCantidad(l.id, enCarrito.cantidad - 1)}
                       aria-label={`Quitar uno de ${l.platillo.nombre}`}
                     >
-                      −
+                      <Icon name="remove" />
                     </button>
                     <strong aria-label={`Cantidad de ${l.platillo.nombre}`}>
                       {enCarrito.cantidad}
@@ -161,7 +163,7 @@ export default function Menu() {
                       onClick={() => fijarCantidad(l.id, enCarrito.cantidad + 1)}
                       aria-label={`Agregar uno más de ${l.platillo.nombre}`}
                     >
-                      +
+                      <Icon name="add" />
                     </button>
                   </div>
                 )
@@ -173,9 +175,10 @@ export default function Menu() {
       {conteo > 0 && (
         <Link
           to="/pedido/nuevo"
-          className="btn-primary fixed bottom-4 left-1/2 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
+          className="btn-primary fixed bottom-20 left-1/2 z-20 md:bottom-6 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
         >
-          Revisar pedido · Total: ${total.toFixed(2)}
+          <Icon name="shopping_bag" className="mr-2" />
+          <span>Revisar pedido · Total: ${total.toFixed(2)}</span>
         </Link>
       )}
     </div>

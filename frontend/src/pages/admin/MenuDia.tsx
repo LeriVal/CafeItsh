@@ -99,7 +99,7 @@ export default function MenuDia() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-xl font-bold">Menú del día</h1>
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">Menú del día</h1>
         <input
           className="input-field w-auto"
           type="date"
@@ -117,7 +117,7 @@ export default function MenuDia() {
       {aviso && <p className="text-sm text-primary">{aviso}</p>}
 
       <section className="card">
-        <h2 className="font-bold">Agregar platillo al menú</h2>
+        <h2 className="font-display text-xl font-bold">Agregar platillo al menú</h2>
         <form onSubmit={agregar} className="mt-4 grid gap-4 md:grid-cols-4" noValidate>
           <div className="md:col-span-2">
             <label className="input-label" htmlFor="m-plat">Platillo (solo activos)</label>
@@ -167,7 +167,7 @@ export default function MenuDia() {
       </section>
 
       <section className="card">
-        <h2 className="font-bold">Líneas del {fecha} ({lineas.length})</h2>
+        <h2 className="font-display text-xl font-bold">Líneas del {fecha} ({lineas.length})</h2>
         {cargando ? (
           <p className="mt-2 text-ink-soft">Cargando…</p>
         ) : lineas.length === 0 ? (

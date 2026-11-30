@@ -16,7 +16,7 @@ export default function ResumenCobro() {
   if (items.length === 0 && !ticket) {
     return (
       <section className="card">
-        <h1 className="font-display text-xl font-bold">Sin captura</h1>
+        <h1 className="font-display text-3xl font-extrabold md:text-4xl">Sin captura</h1>
         <p className="mt-2 text-sm text-ink-soft">Agrega platillos para cobrar.</p>
         <Link className="btn-primary mt-4 inline-flex items-center justify-center" to="/caja/nuevo">
           Nuevo pedido
@@ -47,9 +47,9 @@ export default function ResumenCobro() {
 
   if (ticket) {
     return (
-      <section className="card">
+      <section className="ticket mx-auto w-full max-w-md">
         <p className="text-sm font-bold text-primary">Cobro confirmado</p>
-        <h1 className="font-mono font-display text-2xl font-bold">{ticket.numero}</h1>
+        <h1 className="folio text-3xl md:text-4xl">{ticket.numero}</h1>
         <p className="mt-2">Cambio: ${Number(ticket.cambio).toFixed(2)}</p>
         <button className="btn-primary mt-4 w-full" type="button" onClick={() => navigate('/caja/nuevo')}>
           Nuevo pedido
@@ -60,7 +60,7 @@ export default function ResumenCobro() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-xl font-bold">Resumen de cobro</h1>
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Resumen de cobro</h1>
 
       {error && (
         <p role="alert" className="input-error">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, api } from '../../lib/api'
+import Icon from '../../components/Icon'
 
 interface Resumen {
   usuarios: number
@@ -37,8 +38,8 @@ export default function Inicio() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-xl font-bold">Administración</h1>
-        <p className="text-sm text-ink-soft">{hoy}</p>
+        <h1 className="font-display text-4xl font-extrabold">Administración</h1>
+        <p className="mt-1 text-ink-soft first-letter:uppercase">{hoy}</p>
       </div>
 
       {error && (
@@ -48,22 +49,22 @@ export default function Inicio() {
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Link to="/admin/usuarios" className="card">
-          <p className="font-display text-2xl font-bold">{resumen?.usuarios ?? '—'}</p>
-          <p className="font-bold text-primary">Usuarios activos</p>
+        <Link to="/admin/usuarios" className="card border-l-8 border-l-maiz transition duration-150 hover:border-primary hover:border-l-primary">
+          <p className="font-display text-5xl font-extrabold">{resumen?.usuarios ?? '—'}</p>
+          <p className="flex items-center gap-1.5 font-bold text-primary"><Icon name="group" className="!text-[20px]" />Usuarios activos</p>
         </Link>
-        <Link to="/admin/platillos" className="card">
-          <p className="font-display text-2xl font-bold">{resumen?.platillos ?? '—'}</p>
-          <p className="font-bold text-primary">Platillos en catálogo</p>
+        <Link to="/admin/platillos" className="card border-l-8 border-l-maiz transition duration-150 hover:border-primary hover:border-l-primary">
+          <p className="font-display text-5xl font-extrabold">{resumen?.platillos ?? '—'}</p>
+          <p className="flex items-center gap-1.5 font-bold text-primary"><Icon name="lunch_dining" className="!text-[20px]" />Platillos en catálogo</p>
         </Link>
-        <Link to="/admin/menu" className="card">
-          <p className="font-display text-2xl font-bold">{resumen?.lineas.length ?? '—'}</p>
-          <p className="font-bold text-primary">Publicados hoy</p>
+        <Link to="/admin/menu" className="card border-l-8 border-l-maiz transition duration-150 hover:border-primary hover:border-l-primary">
+          <p className="font-display text-5xl font-extrabold">{resumen?.lineas.length ?? '—'}</p>
+          <p className="flex items-center gap-1.5 font-bold text-primary"><Icon name="restaurant_menu" className="!text-[20px]" />Publicados hoy</p>
         </Link>
       </div>
 
       <section className="card">
-        <h2 className="font-bold">Menú de hoy</h2>
+        <h2 className="font-display text-xl font-bold">Menú de hoy</h2>
         {!resumen ? (
           <p className="mt-2 text-sm text-ink-soft">Cargando…</p>
         ) : resumen.lineas.length === 0 ? (
@@ -79,7 +80,7 @@ export default function Inicio() {
                 </span>
                 <span className="flex items-center gap-2">
                   {l.especial && (
-                    <span className="rounded-full bg-espresso px-2 py-0.5 text-xs font-bold text-white">
+                    <span className="rounded-md bg-maiz px-2 py-0.5 text-xs font-extrabold text-ink">
                       Especial
                     </span>
                   )}

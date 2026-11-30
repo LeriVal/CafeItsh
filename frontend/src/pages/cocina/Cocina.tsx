@@ -3,6 +3,7 @@ import { ApiError } from '../../lib/api'
 import { SONDEO_MS, cambiarEstadoPedido, colaCocina } from '../../lib/operacion'
 import type { PedidoCola } from '../../lib/operacion'
 import StatusBadge from '../../components/StatusBadge'
+import Icon from '../../components/Icon'
 
 const SIGUIENTE: Record<string, { estado: string; etiqueta: string }> = {
   Pagado: { estado: 'En preparación', etiqueta: 'Iniciar preparación' },
@@ -62,7 +63,7 @@ export default function Cocina() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-xl font-bold">Cocina ({pedidos.length})</h1>
+        <h1 className="font-display text-4xl font-extrabold">Cocina ({pedidos.length})</h1>
         <div className="flex items-center gap-3">
           {actualizado && (
             <span className="text-xs text-ink-soft">
@@ -70,6 +71,7 @@ export default function Cocina() {
             </span>
           )}
           <button className="btn-secondary min-h-[44px] text-sm" type="button" onClick={() => void cargar()}>
+            <Icon name="refresh" className="mr-1 !text-[20px]" />
             Actualizar
           </button>
         </div>
@@ -90,12 +92,12 @@ export default function Cocina() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {pedidos.map((p) => (
-            <article key={p.id} className="card border-2">
+            <article key={p.id} className="ticket">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold">{p.numero}</h2>
+                <h2 className="folio text-4xl">{p.numero}</h2>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold text-white ${
-                    p.tipo === 'anticipado' ? 'bg-primary' : 'bg-espresso'
+                  className={`rounded-md px-2.5 py-1 text-xs font-bold text-white ${
+                    p.tipo === 'anticipado' ? 'bg-primary' : 'bg-ink'
                   }`}
                 >
                   {p.tipo === 'anticipado' ? 'Anticipado' : 'Mostrador'}
@@ -110,7 +112,7 @@ export default function Cocina() {
                   {retrasado(p) && ' · ¡Retrasado!'}
                 </p>
               ) : null}
-              <ul className="mt-3 flex flex-col gap-1 border-t border-outline-soft pt-3">
+              <ul className="ticket-corte mt-4 flex flex-col gap-1 pt-4">
                 {p.lineas.map((l, i) => (
                   <li key={i} className="flex justify-between text-xl">
                     <span className="font-bold">{l.cantidad} × {l.nombre}</span>
@@ -123,6 +125,7 @@ export default function Cocina() {
                   type="button"
                   onClick={() => void avanzar(p)}
                 >
+                  <Icon name={p.estado === 'Pagado' ? 'play_arrow' : 'check_circle'} className="mr-2" />
                   {SIGUIENTE[p.estado].etiqueta}
                 </button>
               )}

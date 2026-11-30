@@ -92,7 +92,7 @@ export default function Platillos() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-xl font-bold">Platillos</h1>
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Platillos</h1>
 
       {error && (
         <p role="alert" className="input-error">
@@ -102,7 +102,7 @@ export default function Platillos() {
       {aviso && <p className="text-sm text-primary">{aviso}</p>}
 
       <section className="card">
-        <h2 className="font-bold">Crear platillo</h2>
+        <h2 className="font-display text-xl font-bold">Crear platillo</h2>
         <form onSubmit={crear} className="mt-4 grid gap-4 md:grid-cols-3" noValidate>
           <div>
             <label className="input-label" htmlFor="p-nombre">Nombre</label>
@@ -143,7 +143,7 @@ export default function Platillos() {
 
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-bold">Catálogo ({platillos.length})</h2>
+          <h2 className="font-display text-xl font-bold">Catálogo ({platillos.length})</h2>
           <label className="flex min-h-[44px] items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -195,7 +195,7 @@ export default function Platillos() {
 
       {editando && (
         <section className="card" aria-label="Editar platillo">
-          <h2 className="font-bold">Editar platillo</h2>
+          <h2 className="font-display text-xl font-bold">Editar platillo</h2>
           <form onSubmit={guardarEdicion} className="mt-4 grid gap-4 md:grid-cols-3" noValidate>
             <div>
               <label className="input-label" htmlFor="e-nombre">Nombre</label>

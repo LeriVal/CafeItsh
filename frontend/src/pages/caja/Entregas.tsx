@@ -56,7 +56,7 @@ export default function Entregas() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-xl font-bold">Entregas ({pedidos.length})</h1>
+      <h1 className="font-display text-3xl font-extrabold md:text-4xl">Entregas ({pedidos.length})</h1>
 
       {error && (
         <p role="alert" className="input-error">
@@ -64,13 +64,13 @@ export default function Entregas() {
         </p>
       )}
       {aviso && (
-        <p role="status" className="text-sm font-bold text-primary">
+        <p role="status" className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-2 text-sm font-bold text-primary">
           {aviso}
         </p>
       )}
 
       <section className="card">
-        <h2 className="font-bold">Buscar pedido por folio</h2>
+        <h2 className="font-display text-xl font-bold">Buscar pedido por folio</h2>
         <form onSubmit={buscar} className="mt-3 flex gap-2">
           <input
             className="input-field"
@@ -89,9 +89,9 @@ export default function Entregas() {
           </p>
         )}
         {hallado && (
-          <article className="mt-3 rounded-lg border border-outline-soft p-3">
+          <article className="mt-3 rounded-xl border-2 border-primary-container bg-surface-bright p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong className="font-mono font-display text-lg">{hallado.numero}</strong>
+              <strong className="folio text-2xl">{hallado.numero}</strong>
               <StatusBadge estado={hallado.estado} />
             </div>
             <ul className="mt-2 flex flex-col gap-1">
@@ -121,9 +121,9 @@ export default function Entregas() {
       ) : (
         <ul className="flex flex-col gap-4">
           {pedidos.map((p) => (
-            <li key={p.id} className="card">
+            <li key={p.id} className="ticket">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="font-mono font-display text-xl">{p.numero}</strong>
+                <strong className="folio text-3xl">{p.numero}</strong>
                 <span className="text-sm text-ink-soft">{p.cliente}</span>
               </div>
               <p className="mt-1 text-sm text-ink-soft">
