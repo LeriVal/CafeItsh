@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './lib/auth'
 import { CartProvider } from './lib/carrito'
 import AccessDenied from './pages/auth/AccessDenied'
+import AvisoPrivacidad from './pages/auth/AvisoPrivacidad'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import Admin from './pages/admin/Admin'
@@ -34,6 +35,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
+        <Route path="/aviso-privacidad" element={<AvisoPrivacidad />} />
         <Route path="/sin-acceso" element={<AccessDenied />} />
         <Route path="/admin/*" element={conRol(['administrador'], <Admin />)} />
         <Route path="/caja/*" element={conRol(['cajero', 'administrador'], <Caja />)} />

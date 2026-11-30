@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, getToken } from './api'
+import { AVISO_VERSION } from './aviso'
 
 export type Rol = 'administrador' | 'cajero' | 'cocinero' | 'usuario'
 
@@ -22,6 +23,8 @@ interface AuthState {
   usuario: Usuario | null
   loading: boolean
   login: (correo: string, password: string) => Promise<Usuario>
+  aceptarAviso: (correo: string, password: string) => Promise<Usuario>
+  rechazarAviso: (correo: string, password: string) => Promise<void>
   logout: () => void
 }
 
@@ -52,12 +55,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.usuario
   }, [])
 
+  const aceptarAviso = useCallback(async (correo: string, password: string) => {
+    const data = await api<{ token: string; usuario: Usuario }>('/api/auth/aceptar-aviso', {
+      method: 'POST',
+      body: JSON.stringify({ correo, password, version: AVISO_VERSION }),
+    })
+    localStorage.setItem('itsh.token', data.token)
+    setUsuario(data.usuario)
+    return data.usuario
+  }, [])
+
+  const rechazarAviso = useCallback(async (correo: string, password: string) => {
+    await api('/api/auth/rechazar-aviso', {
+      method: 'POST',
+      body: JSON.stringify({ correo, password }),
+    })
+  }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem('itsh.token')
     setUsuario(null)
   }, [])
 
-  const value = useMemo(() => ({ usuario, loading, login, logout }), [usuario, loading, login, logout])
+  const value = useMemo(
+    () => ({ usuario, loading, login, aceptarAviso, rechazarAviso, logout }),
+    [usuario, loading, login, aceptarAviso, rechazarAviso, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import AceptarAviso from '../../components/AceptarAviso'
 import { ApiError, api } from '../../lib/api'
-import { useAuth } from '../../lib/auth'
+import { ROL_HOME, useAuth } from '../../lib/auth'
 
 export default function Register() {
   const { usuario } = useAuth()
@@ -12,6 +13,7 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [creada, setCreada] = useState(false)
 
   if (usuario) {
     navigate('/menu', { replace: true })
@@ -27,12 +29,27 @@ export default function Register() {
         method: 'POST',
         body: JSON.stringify({ nombre, correo, password }),
       })
-      navigate('/login', { replace: true })
+      setCreada(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
     } finally {
       setBusy(false)
     }
+  }
+
+  if (creada) {
+    return (
+      <AceptarAviso
+        correo={correo}
+        password={password}
+        onAceptado={(u) => navigate(ROL_HOME[u.rol], { replace: true })}
+        onRechazado={() => {
+          setCreada(false)
+          setPassword('')
+          setError('No se creó tu cuenta: es necesario aceptar el aviso de privacidad.')
+        }}
+      />
+    )
   }
 
   return (
@@ -93,7 +110,12 @@ export default function Register() {
             {busy ? 'Creando…' : 'Crear cuenta'}
           </button>
         </form>
-        <p className="mt-4 text-sm text-ink-soft">
+        <p className="mt-4 text-xs text-ink-soft">
+          Al crear tu cuenta se te mostrará el{' '}
+          <Link className="font-bold text-primary" to="/aviso-privacidad">aviso de privacidad</Link>, que
+          debes aceptar para poder usar el sistema.
+        </p>
+        <p className="mt-2 text-sm text-ink-soft">
           ¿Ya tienes cuenta? <Link className="font-bold text-primary" to="/login">Inicia sesión</Link>
         </p>
       </div>
