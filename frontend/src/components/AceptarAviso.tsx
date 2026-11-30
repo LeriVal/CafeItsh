@@ -45,7 +45,9 @@ export default function AceptarAviso({ correo, password, onAceptado, onRechazado
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center p-4">
-      <div className="card">
+      <div className="card overflow-hidden !p-0">
+        <div className="cenefa" aria-hidden="true" />
+        <div className="p-6">
         <p className="mb-3 rounded-lg bg-primary-container p-3 text-sm text-ink">
           Para continuar debes leer y aceptar el aviso de privacidad. Si no lo aceptas, no se
           creará tu cuenta ni podrás iniciar sesión.
@@ -78,6 +80,7 @@ export default function AceptarAviso({ correo, password, onAceptado, onRechazado
           <button className="btn-secondary" type="button" disabled={busy} onClick={rechazar}>
             No acepto
           </button>
+        </div>
         </div>
       </div>
     </main>

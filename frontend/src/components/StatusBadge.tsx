@@ -10,7 +10,7 @@ const CLASES: Record<string, string> = {
 export default function StatusBadge({ estado }: { estado: string }) {
   const clase = CLASES[estado] ?? 'bg-outline'
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${clase}`}>
+    <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-bold text-white ${clase}`}>
       {estado}
     </span>
   )

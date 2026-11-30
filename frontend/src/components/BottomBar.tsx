@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import Icon from './Icon'
 import { SONDEO_MS, listosCaja } from '../lib/operacion'
 import { misAvisos } from '../lib/seguimiento'
 
@@ -32,26 +33,28 @@ export function BottomBarCliente() {
   const pendientes = useContador('cliente')
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 border-t border-outline-soft bg-card md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe md:hidden"
       aria-label="Navegación principal"
     >
       <NavLink
         to="/menu"
         className={({ isActive }) =>
-          `flex min-h-[56px] items-center justify-center font-bold ${isActive ? 'text-primary' : 'text-ink-soft'}`
+          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'nav-activo' : 'text-white/80'}`
         }
       >
+        <Icon name="restaurant_menu" />
         Menú
       </NavLink>
       <NavLink
         to="/mis-pedidos"
         className={({ isActive }) =>
-          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'text-primary' : 'text-ink-soft'}`
+          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'nav-activo' : 'text-white/80'}`
         }
       >
+        <Icon name="receipt_long" />
         Mis pedidos
         {pendientes > 0 && (
-          <span className="rounded-full bg-error px-2 py-0.5 text-xs font-bold text-white" aria-label={`${pendientes} listos para recoger`}>
+          <span className="rounded-full bg-error px-2 py-0.5 text-xs font-extrabold text-white" aria-label={`${pendientes} listos para recoger`}>
             {pendientes}
           </span>
         )}
@@ -64,27 +67,29 @@ export function BottomBarCaja() {
   const pendientes = useContador('caja')
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 border-t border-outline-soft bg-card md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe md:hidden"
       aria-label="Navegación de caja"
     >
       <NavLink
         to="/caja"
         end
         className={({ isActive }) =>
-          `flex min-h-[56px] items-center justify-center font-bold ${isActive ? 'text-primary' : 'text-ink-soft'}`
+          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'nav-activo' : 'text-white/80'}`
         }
       >
+        <Icon name="point_of_sale" />
         Caja
       </NavLink>
       <NavLink
         to="/caja/entregas"
         className={({ isActive }) =>
-          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'text-primary' : 'text-ink-soft'}`
+          `flex min-h-[56px] items-center justify-center gap-2 font-bold ${isActive ? 'nav-activo' : 'text-white/80'}`
         }
       >
+        <Icon name="local_shipping" />
         Entregas
         {pendientes > 0 && (
-          <span className="rounded-full bg-error px-2 py-0.5 text-xs font-bold text-white" aria-label={`${pendientes} por entregar`}>
+          <span className="rounded-full bg-error px-2 py-0.5 text-xs font-extrabold text-white" aria-label={`${pendientes} por entregar`}>
             {pendientes}
           </span>
         )}

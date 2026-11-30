@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import Drawer, { drawerLinksFor } from './Drawer'
+import Icon from './Icon'
 
 const TITULOS: Record<string, string> = {
   administrador: 'Administración',
@@ -21,6 +22,16 @@ export default function AppShell({
   const { usuario, logout } = useAuth()
   const navigate = useNavigate()
   const [abierto, setAbierto] = useState(false)
+  const [colapsado, setColapsado] = useState(
+    () => localStorage.getItem('menuLateralColapsado') === '1',
+  )
+
+  function alternarColapso() {
+    setColapsado((c) => {
+      localStorage.setItem('menuLateralColapsado', c ? '0' : '1')
+      return !c
+    })
+  }
 
   function salir() {
     logout()
@@ -31,17 +42,17 @@ export default function AppShell({
   const rol = usuario?.rol ?? 'usuario'
   return (
     <div className="min-h-screen md:flex">
-      <header className="sticky top-0 z-30 border-b border-outline-soft bg-card md:hidden">
+      <header className="sticky top-0 z-30 bg-cafe text-white md:hidden">
         <div className="flex items-center gap-3 p-4">
           <button
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-xl"
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl text-xl hover:bg-white/10"
             type="button"
             onClick={() => setAbierto(true)}
             aria-label="Abrir menú"
           >
-            ☰
+            <Icon name="menu" />
           </button>
-          <strong className="font-display">{TITULOS[rol] ?? 'Cafetería ITSH'}</strong>
+          <strong className="font-display text-lg">{TITULOS[rol] ?? 'Cafetería ITSH'}</strong>
         </div>
       </header>
       <Drawer
@@ -51,9 +62,11 @@ export default function AppShell({
         userName={usuario?.nombre ?? ''}
         userRol={rol}
         onLogout={salir}
+        colapsado={colapsado}
+        onToggleColapsar={alternarColapso}
       />
       <div className="min-w-0 flex-1">
-        <main className="mx-auto max-w-5xl p-4 pb-24 md:pb-4">{children}</main>
+        <main className="w-full p-4 pb-24 md:px-8 md:py-8">{children}</main>
       </div>
       {barra}
     </div>
