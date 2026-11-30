@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken'
 import { pool } from '../db/pool.js'
 import type { AuthClaims, RolNombre, UsuarioPublico } from '../types.js'
 import { AppError } from '../middlewares/errorHandler.js'
+import { AVISO_VERSION } from '../avisoPrivacidad.js'
 import { normalizeEmail } from '../utils/validate.js'
 
 function jwtSecret(): string {
@@ -51,6 +52,7 @@ interface LoginRow {
   password_hash: string
   activo: number
   rol: RolNombre
+  aviso_version: string | null
 }
 
 const INVALID_CREDENTIALS = 'Correo o contraseña inválidos'
@@ -83,16 +85,10 @@ export async function register(
   return { id, nombre: nombre.trim(), correo: email, rol: 'usuario', activo: true }
 }
 
-/**
- * Autentica por correo/contraseña. El mensaje de error es idéntico para
- * cuenta inexistente, contraseña errónea o cuenta deshabilitada.
- */
-export async function login(
-  correo: string,
-  password: string,
-): Promise<{ token: string; usuario: UsuarioPublico }> {
+/** Valida correo/contraseña y cuenta activa; mismo error en cualquier fallo. */
+async function autenticar(correo: string, password: string): Promise<LoginRow> {
   const [rows] = await pool.query(
-    `SELECT u.id, u.nombre, u.correo, u.password_hash, u.activo, r.nombre AS rol
+    `SELECT u.id, u.nombre, u.correo, u.password_hash, u.activo, u.aviso_version, r.nombre AS rol
      FROM usuario u JOIN rol r ON r.id = u.rol_id
      WHERE u.correo = ?`,
     [normalizeEmail(correo)],
@@ -104,6 +100,10 @@ export async function login(
   if (!(await comparePassword(password, found.password_hash))) {
     throw new AppError(401, 'INVALID_CREDENTIALS', INVALID_CREDENTIALS)
   }
+  return found
+}
+
+function emitirSesion(found: LoginRow): { token: string; usuario: UsuarioPublico } {
   const usuario: UsuarioPublico = {
     id: found.id,
     nombre: found.nombre,
@@ -112,4 +112,58 @@ export async function login(
     activo: true,
   }
   return { token: signToken({ sub: usuario.id, rol: usuario.rol }), usuario }
+}
+
+/**
+ * Autentica por correo/contraseña. El mensaje de error es idéntico para
+ * cuenta inexistente, contraseña errónea o cuenta deshabilitada. Con
+ * credenciales correctas pero sin aceptar el aviso de privacidad vigente no
+ * hay sesión: responde 403 AVISO_PENDIENTE.
+ */
+export async function login(
+  correo: string,
+  password: string,
+): Promise<{ token: string; usuario: UsuarioPublico }> {
+  const found = await autenticar(correo, password)
+  if (found.aviso_version !== AVISO_VERSION) {
+    throw new AppError(
+      403,
+      'AVISO_PENDIENTE',
+      'Debes aceptar el aviso de privacidad para iniciar sesión',
+    )
+  }
+  return emitirSesion(found)
+}
+
+/** Registra la aceptación del aviso vigente y abre la sesión. */
+export async function aceptarAviso(
+  correo: string,
+  password: string,
+  version: unknown,
+): Promise<{ token: string; usuario: UsuarioPublico }> {
+  const found = await autenticar(correo, password)
+  if (version !== AVISO_VERSION) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'La versión del aviso de privacidad no es la vigente')
+  }
+  await pool.query('UPDATE usuario SET aviso_version = ?, aviso_aceptado_en = NOW() WHERE id = ?', [
+    AVISO_VERSION,
+    found.id,
+  ])
+  return emitirSesion({ ...found, aviso_version: AVISO_VERSION })
+}
+
+/**
+ * El usuario rechaza el aviso: si es una cuenta de cliente que nunca lo
+ * aceptó y no tiene historial, se elimina (no se crea la cuenta). Las demás
+ * cuentas se conservan, pero siguen sin poder iniciar sesión.
+ */
+export async function rechazarAviso(correo: string, password: string): Promise<void> {
+  const found = await autenticar(correo, password)
+  if (found.rol !== 'usuario' || found.aviso_version !== null) return
+  try {
+    await pool.query('DELETE FROM usuario WHERE id = ? AND aviso_version IS NULL', [found.id])
+  } catch (err) {
+    // ER_ROW_IS_REFERENCED: tiene historial; se conserva sin acceso.
+    if ((err as { code?: string }).code !== 'ER_ROW_IS_REFERENCED_2') throw err
+  }
 }

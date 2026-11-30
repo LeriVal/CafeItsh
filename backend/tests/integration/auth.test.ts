@@ -31,8 +31,8 @@ beforeAll(async () => {
   base = `http://localhost:${(server.address() as AddressInfo).port}`
   const hash = await hashPassword('Clave1234')
   await pool.query(
-    `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
-     VALUES ('Prueba Login', ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = 'cajero'))`,
+    `INSERT INTO usuario (nombre, correo, password_hash, activo, aviso_version, aviso_aceptado_en, rol_id)
+     VALUES ('Prueba Login', ?, ?, TRUE, '1.0', NOW(), (SELECT id FROM rol WHERE nombre = 'cajero'))`,
     [correo, hash],
   )
 })
@@ -120,7 +120,17 @@ describe('POST /api/auth/register', () => {
     expect(JSON.stringify(body)).not.toContain('Clave1234')
   })
 
-  it('la cuenta registrada inicia sesión y es cliente', async () => {
+  it('la cuenta registrada inicia sesión y es cliente solo tras aceptar el aviso', async () => {
+    const sinAceptar = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ correo: nuevo, password: 'Clave1234' }),
+    })
+    expect(sinAceptar.status).toBe(403)
+    const acepta = await api('/api/auth/aceptar-aviso', {
+      method: 'POST',
+      body: JSON.stringify({ correo: nuevo, password: 'Clave1234', version: '1.0' }),
+    })
+    expect(acepta.status).toBe(200)
     const { status, body } = await api('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ correo: nuevo, password: 'Clave1234' }),

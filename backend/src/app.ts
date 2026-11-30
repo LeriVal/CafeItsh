@@ -31,6 +31,8 @@ const limitarAuth = (max: number, skipSuccessfulRequests: boolean) =>
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     skipSuccessfulRequests,
+    // Solo cuentan las credenciales incorrectas (401): un 403 por aviso pendiente no es un ataque.
+    requestWasSuccessful: (_req, res) => (skipSuccessfulRequests ? res.statusCode !== 401 : res.statusCode < 400),
     skip: () => process.env.NODE_ENV === 'test' && !process.env.RATE_LIMIT_TEST,
     handler: (_req, res) => {
       res.status(429).json({
@@ -69,7 +71,10 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.use('/api/auth/login', limitarAuth(10, true))
+const frenoLogin = limitarAuth(10, true)
+app.use('/api/auth/login', frenoLogin)
+app.use('/api/auth/aceptar-aviso', frenoLogin)
+app.use('/api/auth/rechazar-aviso', frenoLogin)
 app.use('/api/auth/register', limitarAuth(20, false))
 app.use('/api/auth', authRouter)
 app.use('/api/usuarios', usuariosRouter)

@@ -45,8 +45,8 @@ beforeAll(async () => {
   ] as const) {
     const hash = await hashPassword('Clave1234')
     await pool.query(
-      `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
-       VALUES ('Coc', ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = ?))`,
+      `INSERT INTO usuario (nombre, correo, password_hash, activo, aviso_version, aviso_aceptado_en, rol_id)
+       VALUES ('Coc', ?, ?, TRUE, '1.0', NOW(), (SELECT id FROM rol WHERE nombre = ?))`,
       [correo, hash, rol],
     )
     const res = await fetch(`${base}/api/auth/login`, {

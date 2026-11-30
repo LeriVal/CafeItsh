@@ -27,8 +27,8 @@ let clienteId = 0
 async function crearUsuario(correo: string, rol: string): Promise<number> {
   const hash = await hashPassword('Clave1234')
   const [result] = await pool.query(
-    `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
-     VALUES ('Guardia', ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = ?))`,
+    `INSERT INTO usuario (nombre, correo, password_hash, activo, aviso_version, aviso_aceptado_en, rol_id)
+     VALUES ('Guardia', ?, ?, TRUE, '1.0', NOW(), (SELECT id FROM rol WHERE nombre = ?))`,
     [correo, hash, rol],
   )
   return (result as { insertId: number }).insertId

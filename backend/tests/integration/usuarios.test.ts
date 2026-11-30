@@ -33,8 +33,8 @@ async function api(
 async function crearUsuario(correo: string, rol: string): Promise<void> {
   const hash = await hashPassword('Clave1234')
   await pool.query(
-    `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
-     VALUES ('Ops', ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = ?))`,
+    `INSERT INTO usuario (nombre, correo, password_hash, activo, aviso_version, aviso_aceptado_en, rol_id)
+     VALUES ('Ops', ?, ?, TRUE, '1.0', NOW(), (SELECT id FROM rol WHERE nombre = ?))`,
     [correo, hash, rol],
   )
 }
@@ -110,7 +110,12 @@ describe('POST /api/usuarios', () => {
     expect(JSON.stringify(body)).not.toContain('password_hash')
   })
 
-  it('el cajero creado inicia sesión', async () => {
+  it('el cajero creado inicia sesión tras aceptar el aviso', async () => {
+    const acepta = await api('/api/auth/aceptar-aviso', undefined, {
+      method: 'POST',
+      body: JSON.stringify({ correo: nuevoCorreo, password: 'Clave1234', version: '1.0' }),
+    })
+    expect(acepta.status).toBe(200)
     const token = await login(nuevoCorreo)
     expect(typeof token).toBe('string')
   })
