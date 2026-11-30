@@ -1,32 +1,42 @@
 @import "tailwindcss";
 
-/* Tokens de docs/DESIGN.md — Cafetería ITSH */
+/* Identidad "Cafetería de barrio": café caramelo y maíz sobre porcelana,
+   pedidos como tickets de mostrador. Tokens en docs/DESIGN.md. */
 @theme {
-  --color-surface: #f6f1e9;
-  --color-surface-dim: #e4ddd2;
-  --color-surface-bright: #fbf8f3;
+  --color-surface: #f7f1ea;
+  --color-surface-dim: #e8dfd4;
+  --color-surface-bright: #fbf7f2;
   --color-card: #ffffff;
-  --color-surface-container: #f1ece3;
-  --color-surface-container-high: #eae4da;
-  --color-ink: #1c1917;
-  --color-ink-soft: #44403c;
-  --color-outline: #78716c;
-  --color-outline-soft: #d6d0c5;
-  --color-primary: #1e7a46;
+  --color-surface-container: #f0e8de;
+  --color-surface-container-high: #e8ddd0;
+  --color-ink: #2b1a10;
+  --color-cafe: #3b2416;
+  --color-cafe-dark: #2a190e;
+  --color-cafe-soft: #5a3a26;
+  --color-ink-soft: #5e4837;
+  --color-outline: #85705f;
+  --color-outline-soft: #e1d6c9;
+  --color-primary: #8a5230;
+  --color-primary-dark: #653a1f;
   --color-on-primary: #ffffff;
-  --color-primary-container: #ccebd9;
-  --color-espresso: #6b3f23;
-  --color-error: #b91c1c;
-  --color-error-container: #fee2e2;
-  --color-status-pending: #9a3412;
-  --color-status-paid: #1e7a46;
-  --color-status-preparing: #b45309;
-  --color-status-ready: #0369a1;
-  --color-status-delivered: #166534;
-  --color-status-cancelled: #b91c1c;
+  --color-primary-container: #f4e5d6;
+  --color-maiz: #f5b91e;
+  --color-maiz-soft: #fdf0c8;
+  --color-nopal: #8a5230;
+  --color-espresso: #2b1a10;
+  --color-error: #b8301a;
+  --color-error-container: #fde4df;
+  --color-status-pending: #a8480e;
+  --color-status-paid: #8a5230;
+  --color-status-preparing: #9a6410;
+  --color-status-ready: #3b2416;
+  --color-status-delivered: #7a6656;
+  --color-status-cancelled: #b8301a;
 
-  --font-display: "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif;
-  --font-sans: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, "Segoe UI", sans-serif;
+  --font-sans: Figtree, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --radius-ticket: 14px;
 }
 
 body {
@@ -34,29 +44,129 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-maiz);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "liga";
+  user-select: none;
+}
+
+/* Botón de navegación activo: degradado maíz→naranja que resalta sobre el café. */
+.nav-activo {
+  background-image: linear-gradient(135deg, #ffd25a 0%, #f5b91e 45%, #ee8a12 100%);
+  color: var(--color-cafe-dark);
+  box-shadow: 0 2px 10px rgba(238, 138, 18, 0.35);
+}
+
+/* Cenefa: hilera de granos de café (puntos caramelo y crema) sobre café oscuro. */
+.cenefa {
+  height: 12px;
+  background-color: var(--color-cafe-dark);
+  background-image:
+    radial-gradient(circle at 50% 50%, #d9a066 0 2.2px, transparent 2.6px),
+    radial-gradient(circle at 50% 50%, #f1dfc4 0 1.2px, transparent 1.6px);
+  background-size: 12px 12px, 24px 12px;
+  background-position: 0 0, 6px 0;
 }
 
 @layer components {
   .btn-primary {
-    @apply min-h-[44px] rounded-lg bg-primary px-4 font-bold text-on-primary
-      disabled:opacity-50;
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl
+      bg-primary px-5 font-bold text-on-primary shadow-[0_2px_0_var(--color-primary-dark)]
+      transition duration-150 hover:bg-primary-dark active:translate-y-px
+      active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply min-h-[44px] rounded-lg border border-primary bg-transparent px-4
-      font-bold text-primary disabled:opacity-50;
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl
+      border-2 border-primary bg-transparent px-4 font-bold text-primary
+      transition duration-150 hover:bg-primary-container disabled:cursor-not-allowed
+      disabled:opacity-50;
   }
   .input-field {
-    @apply min-h-[44px] w-full rounded-lg border border-outline-soft bg-card
-      px-3 text-ink focus:border-primary focus:ring-2 focus:ring-primary
-      focus:outline-none;
+    @apply min-h-[44px] w-full rounded-xl border-2 border-outline-soft bg-card px-3
+      text-ink transition duration-150 placeholder:text-outline
+      focus:border-primary focus:outline-none;
   }
   .input-label {
-    @apply mb-1 block text-sm font-medium text-ink;
+    @apply mb-1 block text-sm font-semibold text-ink;
   }
   .input-error {
-    @apply mt-1 text-sm text-error;
+    @apply mt-1 rounded-lg bg-error-container px-3 py-2 text-sm font-semibold text-error;
   }
   .card {
-    @apply rounded-2xl border border-outline-soft bg-card p-6;
+    @apply rounded-2xl border border-outline-soft bg-card p-5
+      shadow-[0_1px_0_rgba(20,25,58,0.04)];
+  }
+
+  /* Ticket de mostrador: muescas laterales y línea de corte punteada. */
+  .ticket {
+    position: relative;
+    background: var(--color-card);
+    border-radius: var(--radius-ticket);
+    border: 1px solid var(--color-outline-soft);
+    border-top: 6px solid var(--color-primary);
+    padding: 1.25rem;
+  }
+  .ticket-corte {
+    position: relative;
+    border-top: 2px dashed var(--color-outline-soft);
+  }
+  .ticket-corte::before,
+  .ticket-corte::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-outline-soft);
+  }
+  .ticket-corte::before { left: -2rem; clip-path: inset(0 0 0 50%); }
+  .ticket-corte::after { right: -2rem; clip-path: inset(0 50% 0 0); }
+  .folio {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .chip {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-sm
+      font-bold transition duration-150;
   }
 }

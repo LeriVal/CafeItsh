@@ -1,7 +1,7 @@
 ---
 name: Cafetería ITSH
 colors:
-  surface: '#F6F1E9'
+  surface: '#F7F1EA'
   surface-dim: '#E4DDD2'
   surface-bright: '#FBF8F3'
   surface-container-lowest: '#FFFFFF'
@@ -9,13 +9,13 @@ colors:
   surface-container: '#F1ECE3'
   surface-container-high: '#EAE4DA'
   surface-container-highest: '#E4DDD2'
-  on-surface: '#1C1917'
+  on-surface: '#2B1A10'
   on-surface-variant: '#44403C'
   outline: '#78716C'
   outline-variant: '#D6D0C5'
-  primary: '#1E7A46'
+  primary: '#8A5230'
   on-primary: '#FFFFFF'
-  primary-container: '#CCEBD9'
+  primary-container: '#F4E5D6'
   on-primary-container: '#0B3D22'
   secondary: '#8A6A4F'
   on-secondary: '#FFFFFF'
@@ -29,65 +29,65 @@ colors:
   on-error: '#FFFFFF'
   error-container: '#FEE2E2'
   on-error-container: '#7F1D1D'
-  background: '#F6F1E9'
+  background: '#F7F1EA'
   on-background: '#1C1917'
   status-pending: '#9A3412'
-  status-paid: '#1E7A46'
+  status-paid: '#8A5230'
   status-preparing: '#B45309'
-  status-ready: '#0369A1'
+  status-ready: '#3B2416'
   status-delivered: '#166534'
   status-cancelled: '#B91C1C'
 typography:
   display-lg:
-    fontFamily: Plus Jakarta Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 40px
     fontWeight: '800'
     lineHeight: 48px
     letterSpacing: -0.02em
   headline-lg:
-    fontFamily: Plus Jakarta Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 28px
     fontWeight: '700'
     lineHeight: 36px
     letterSpacing: -0.01em
   headline-md:
-    fontFamily: Plus Jakarta Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 20px
     fontWeight: '700'
     lineHeight: 28px
     letterSpacing: 0
   title-md:
-    fontFamily: Plus Jakarta Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 16px
     fontWeight: '700'
     lineHeight: 24px
     letterSpacing: 0
   body-base:
-    fontFamily: Inter
+    fontFamily: Figtree
     fontSize: 16px
     fontWeight: '400'
     lineHeight: 24px
     letterSpacing: 0
   body-bold:
-    fontFamily: Inter
+    fontFamily: Figtree
     fontSize: 16px
     fontWeight: '600'
     lineHeight: 24px
     letterSpacing: 0
   label-md:
-    fontFamily: Inter
+    fontFamily: Figtree
     fontSize: 14px
     fontWeight: '500'
     lineHeight: 20px
     letterSpacing: 0.01em
   caption:
-    fontFamily: Inter
+    fontFamily: Figtree
     fontSize: 12px
     fontWeight: '500'
     lineHeight: 16px
     letterSpacing: 0.02em
   stat-lg:
-    fontFamily: Plus Jakarta Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 32px
     fontWeight: '800'
     lineHeight: 40px
@@ -171,3 +171,10 @@ Botones con altura de 44-48px y esquinas de 8px.
 - **Kitchen/Cashier panels**: tarjetas de pedido de alto contraste con folio
   grande, tiempo transcurrido y CTA de acción claro ("Iniciar preparación",
   "Marcar listo").
+
+
+## Identidad visual (rediseño 30-nov-2026)
+
+"Cafetería de barrio": café caramelo (`primary` #8A5230) y maíz (#F5B91E) sobre crema cálida (#F7F1EA); la barra lateral y la barra inferior móvil son café oscuro (#3B2416) con la sección activa en degradado maíz→naranja. Tipografía: Bricolage Grotesque (títulos, folios) + Figtree (texto) e iconos Material Symbols Rounded. Elementos distintivos: pedidos como *ticket* de mostrador (`.ticket`, línea de corte punteada con muescas), cenefa de granos de café (`.cenefa`) y una ilustración SVG estilo anime de la cafetería en el login (`IlustracionCafeteria`). Los tokens vigentes están en `frontend/src/index.css`.
+
+Todo el sistema es monocromático en café: texto #2B1A10, estados de pedido en tonos café (Pagado #8A5230, Listo #3B2416, Entregado #7A6656). Solo Cancelado y los errores conservan rojo ladrillo (#B8301A) por seguridad semántica.
