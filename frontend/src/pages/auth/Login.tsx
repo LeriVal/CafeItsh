@@ -2,8 +2,10 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AceptarAviso from '../../components/AceptarAviso'
+import IlustracionCafeteria from '../../components/IlustracionCafeteria'
 import { ApiError } from '../../lib/api'
 import { ROL_HOME, useAuth } from '../../lib/auth'
+import Icon from '../../components/Icon'
 
 export default function Login() {
   const { usuario, login } = useAuth()
@@ -53,10 +55,19 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center p-6">
-      <div className="card">
-        <h1 className="font-display text-2xl font-bold">Cafetería ITSH</h1>
-        <p className="mt-1 text-sm text-ink-soft">Inicia sesión para continuar</p>
+    <main className="grid min-h-screen md:grid-cols-[1.1fr_1fr]">
+      <section className="relative min-h-[240px] overflow-hidden bg-cafe-dark md:min-h-screen">
+        <IlustracionCafeteria className="absolute inset-0 h-full w-full" />
+      </section>
+      <section className="flex flex-col justify-center p-6 md:p-14">
+      <div className="mx-auto w-full max-w-sm">
+        <p className="font-display text-4xl font-extrabold leading-[1] text-primary md:text-5xl">
+          Pide antes.
+          <br />
+          Recoge sin fila.
+        </p>
+        <h1 className="mt-8 font-display text-2xl font-extrabold">Cafetería ITSH</h1>
+        <p className="mt-1 text-ink-soft">Inicia sesión para continuar</p>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
           <div>
             <label className="input-label" htmlFor="correo">
@@ -92,6 +103,7 @@ export default function Login() {
             </p>
           )}
           <button className="btn-primary" type="submit" disabled={busy}>
+            <Icon name="login" className="mr-2" />
             {busy ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
@@ -102,6 +114,7 @@ export default function Login() {
           ¿Eres alumno o docente? <Link className="font-bold text-primary" to="/registro">Crea tu cuenta</Link>
         </p>
       </div>
+      </section>
     </main>
   )
 }
