@@ -36,6 +36,16 @@ export function errorHandler(
     res.status(err.status).json({ error: { code: err.code, message: err.message } })
     return
   }
+  // Cuerpo JSON mal formado o demasiado grande (body-parser): error del cliente.
+  const http = err as { status?: unknown; type?: unknown }
+  if (http.status === 400 && http.type === 'entity.parse.failed') {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'El cuerpo de la petición no es JSON válido' } })
+    return
+  }
+  if (http.status === 413) {
+    res.status(413).json({ error: { code: 'VALIDATION_ERROR', message: 'La petición es demasiado grande' } })
+    return
+  }
   console.error('Error interno:', err instanceof Error ? err.message : err)
   res
     .status(500)

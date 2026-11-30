@@ -24,7 +24,7 @@ export interface PedidoVista {
 }
 
 const ESTADOS_FINALES = ['Entregado', 'Cancelado']
-const MAX_INTENTOS_FOLIO = 3
+const MAX_INTENTOS_FOLIO = 10
 
 function aDinero(centavos: number): string {
   return (centavos / 100).toFixed(2)
@@ -90,21 +90,33 @@ export async function cambiarEstado(
   )
 }
 
-async function generarFolio(conn: PoolConnection, dia: string): Promise<string> {
+/**
+ * Asigna el folio `<prefijo>-AAAAMMDD-NNNN` al pedido. Dos transacciones
+ * concurrentes pueden calcular el mismo consecutivo; el UNIQUE de `numero`
+ * hace fallar a la segunda (ER_DUP_ENTRY) y aquí se reintenta con el
+ * siguiente en vez de devolver 500.
+ */
+export async function asignarFolio(
+  conn: PoolConnection,
+  pedidoId: number,
+  prefijo: 'A' | 'M',
+  dia: string,
+): Promise<string> {
   const compacto = dia.replace(/-/g, '')
   const [rows] = await conn.query<RowDataPacket[]>(
-    "SELECT COUNT(*) AS n FROM pedido WHERE numero LIKE CONCAT('A-', ?, '-%')",
-    [compacto],
+    "SELECT COUNT(*) AS n FROM pedido WHERE numero LIKE CONCAT(?, '-', ?, '-%')",
+    [prefijo, compacto],
   )
-  let seq = ((rows[0] as { n: number }).n ?? 0) + 1
+  let seq = Number((rows[0] as { n: number }).n ?? 0) + 1
   for (let intento = 0; intento < MAX_INTENTOS_FOLIO; intento += 1) {
-    const folio = `A-${compacto}-${String(seq).padStart(4, '0')}`
-    const [existe] = await conn.query<RowDataPacket[]>(
-      'SELECT 1 AS ok FROM pedido WHERE numero = ?',
-      [folio],
-    )
-    if (existe.length === 0) return folio
-    seq += 1
+    const folio = `${prefijo}-${compacto}-${String(seq).padStart(4, '0')}`
+    try {
+      await conn.query('UPDATE pedido SET numero = ? WHERE id = ?', [folio, pedidoId])
+      return folio
+    } catch (err) {
+      if ((err as { code?: string }).code !== 'ER_DUP_ENTRY') throw err
+      seq += 1
+    }
   }
   throw new AppError(500, 'INTERNAL_ERROR', 'Ocurrió un error inesperado')
 }
@@ -215,8 +227,7 @@ export async function crearAnticipado(
        VALUES (?, NULL, ?, ?)`,
       [pedidoId, pendienteId, usuarioId],
     )
-    const folio = await generarFolio(conn, hoy)
-    await conn.query('UPDATE pedido SET numero = ? WHERE id = ?', [folio, pedidoId])
+    await asignarFolio(conn, pedidoId, 'A', hoy)
     await conn.commit()
     const vista = await leerPedido(conn, pedidoId)
     if (!vista) throw new AppError(500, 'INTERNAL_ERROR', 'Ocurrió un error inesperado')

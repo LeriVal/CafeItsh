@@ -2,32 +2,11 @@ import type { RowDataPacket } from 'mysql2/promise'
 import { pool } from '../db/pool.js'
 import { AppError } from '../middlewares/errorHandler.js'
 import { hoyMx } from './menu.js'
+import { asignarFolio } from './pedidos.js'
 import type { PedidoVista } from './pedidos.js'
-
-const MAX_INTENTOS_FOLIO = 3
 
 function aDinero(centavos: number): string {
   return (centavos / 100).toFixed(2)
-}
-
-async function generarFolioM(conn: {
-  query: (sql: string, params?: unknown[]) => Promise<unknown>
-}): Promise<string> {
-  const compacto = hoyMx().replace(/-/g, '')
-  const [rows] = (await conn.query(
-    "SELECT COUNT(*) AS n FROM pedido WHERE numero LIKE CONCAT('M-', ?, '-%')",
-    [compacto],
-  )) as RowDataPacket[][]
-  let seq = ((rows[0] as { n: number }).n ?? 0) + 1
-  for (let intento = 0; intento < MAX_INTENTOS_FOLIO; intento += 1) {
-    const folio = `M-${compacto}-${String(seq).padStart(4, '0')}`
-    const [existe] = (await conn.query('SELECT 1 AS ok FROM pedido WHERE numero = ?', [
-      folio,
-    ])) as RowDataPacket[][]
-    if (existe.length === 0) return folio
-    seq += 1
-  }
-  throw new AppError(500, 'INTERNAL_ERROR', 'Ocurrió un error inesperado')
 }
 
 /**
@@ -136,8 +115,7 @@ export async function crearMostrador(
        VALUES (?, NULL, ?, ?)`,
       [pedidoId, pagadoId, cajeroId],
     )
-    const folio = await generarFolioM(conn)
-    await conn.query('UPDATE pedido SET numero = ? WHERE id = ?', [folio, pedidoId])
+    const folio = await asignarFolio(conn, pedidoId, 'M', hoyMx())
     await conn.commit()
 
     const [lineas] = await conn.query<RowDataPacket[]>(

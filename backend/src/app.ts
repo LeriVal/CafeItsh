@@ -1,5 +1,7 @@
 import cors from 'cors'
 import express from 'express'
+import { rateLimit } from 'express-rate-limit'
+import helmet from 'helmet'
 import { errorHandler } from './middlewares/errorHandler.js'
 import { authRouter } from './routes/auth.js'
 import { avisosRouter } from './routes/avisos.js'
@@ -13,6 +15,29 @@ import { transicionesRouter } from './routes/transiciones.js'
 import { usuariosRouter } from './routes/usuarios.js'
 
 export const app = express()
+
+// Detrás del proxy de Render: sin esto el límite contaría la IP del proxy.
+app.set('trust proxy', 1)
+app.use(helmet())
+
+/**
+ * Freno a fuerza bruta en login/registro. Solo cuentan los intentos fallidos
+ * en login. En pruebas se omite salvo que RATE_LIMIT_TEST esté definida.
+ */
+const limitarAuth = (max: number, skipSuccessfulRequests: boolean) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: max,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    skipSuccessfulRequests,
+    skip: () => process.env.NODE_ENV === 'test' && !process.env.RATE_LIMIT_TEST,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: { code: 'RATE_LIMITED', message: 'Demasiados intentos; espera unos minutos e inténtalo de nuevo' },
+      })
+    },
+  })
 
 /**
  * CORS: solo los orígenes del frontend pueden leer la API desde el
@@ -44,6 +69,8 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
+app.use('/api/auth/login', limitarAuth(10, true))
+app.use('/api/auth/register', limitarAuth(20, false))
 app.use('/api/auth', authRouter)
 app.use('/api/usuarios', usuariosRouter)
 app.use('/api/platillos', platillosRouter)
