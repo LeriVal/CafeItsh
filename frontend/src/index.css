@@ -39,6 +39,12 @@
   --radius-ticket: 14px;
 }
 
+html {
+  /* iOS: no reescalar el texto al girar el teléfono ni resaltar los toques. */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-ink);

@@ -33,7 +33,7 @@ export function BottomBarCliente() {
   const pendientes = useContador('cliente')
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Navegación principal"
     >
       <NavLink
@@ -67,7 +67,7 @@ export function BottomBarCaja() {
   const pendientes = useContador('caja')
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid min-h-[56px] grid-cols-2 bg-cafe pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Navegación de caja"
     >
       <NavLink

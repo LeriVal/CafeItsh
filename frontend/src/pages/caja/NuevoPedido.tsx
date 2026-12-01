@@ -167,7 +167,7 @@ export default function NuevoPedido() {
       {conteo > 0 && (
         <Link
           to="/caja/cobro"
-          className="btn-primary fixed bottom-4 left-1/2 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
+          className="btn-primary fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
         >
           Ver cobro · {conteo} platillos · ${total.toFixed(2)}
         </Link>

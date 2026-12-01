@@ -182,7 +182,7 @@ export default function Menu() {
       {conteo > 0 && (
         <Link
           to="/pedido/nuevo"
-          className="btn-primary fixed bottom-20 left-1/2 z-20 md:bottom-6 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
+          className="btn-primary fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-20 md:bottom-6 flex min-h-[48px] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-center"
         >
           <Icon name="shopping_bag" className="mr-2" />
           <span>Revisar pedido · Total: ${total.toFixed(2)}</span>

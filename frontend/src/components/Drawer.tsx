@@ -67,7 +67,7 @@ export default function Drawer({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 transform flex-col overflow-hidden bg-cafe text-white transition-[transform,width] duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 transform flex-col overflow-hidden bg-cafe pt-[env(safe-area-inset-top)] text-white transition-[transform,width] duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 ${
           colapsado ? 'md:w-[76px]' : 'md:w-64'
         } ${open ? 'translate-x-0' : '-translate-x-full'}`}
         aria-label="Menú de navegación"
@@ -124,7 +124,7 @@ export default function Drawer({
         <div className="mt-auto" />
         <InstalarApp compacto={colapsado} />
         <button
-          className="mx-3 mb-4 inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-white/25 font-bold text-white transition duration-150 hover:bg-white/10"
+          className="mx-3 mb-[calc(1rem+env(safe-area-inset-bottom))] inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-white/25 font-bold text-white transition duration-150 hover:bg-white/10"
           type="button"
           onClick={onLogout}
           title="Cerrar sesión"

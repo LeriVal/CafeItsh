@@ -44,7 +44,7 @@ export default function AppShell({
   const rol = usuario?.rol ?? 'usuario'
   return (
     <div className="min-h-screen md:flex">
-      <header className="sticky top-0 z-30 bg-cafe text-white md:hidden">
+      <header className="sticky top-0 z-30 bg-cafe pt-[env(safe-area-inset-top)] text-white md:hidden">
         <div className="flex items-center gap-3 p-4">
           <button
             className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl text-xl hover:bg-white/10"
@@ -69,7 +69,7 @@ export default function AppShell({
       />
       <div className="min-w-0 flex-1">
         <SinConexion />
-        <main className="w-full p-4 pb-24 md:px-8 md:py-8">{children}</main>
+        <main className="w-full p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:py-8">{children}</main>
       </div>
       {barra}
     </div>
