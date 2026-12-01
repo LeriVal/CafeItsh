@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import Icon from '../../components/Icon'
 import { ApiError, api } from '../../lib/api'
 
 export interface LineaMenu {
@@ -73,6 +74,26 @@ export default function MenuDia() {
     }
   }
 
+  async function copiarUltimo() {
+    setError(null)
+    setAviso(null)
+    try {
+      const r = await api<{ desde: string; copiadas: number; omitidas: number }>('/api/menu/copiar', {
+        method: 'POST',
+        body: JSON.stringify({ fecha }),
+      })
+      setAviso(
+        r.copiadas === 0
+          ? `No había nada nuevo que copiar del menú del ${r.desde}`
+          : `Se copiaron ${r.copiadas} platillos del menú del ${r.desde}` +
+              (r.omitidas > 0 ? ` (${r.omitidas} omitidos)` : ''),
+      )
+      await cargar(fecha)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
+    }
+  }
+
   async function modificar(id: number, cambios: { precio?: number; disponible?: boolean; especial?: boolean }) {
     setError(null)
     setAviso(null)
@@ -100,13 +121,19 @@ export default function MenuDia() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold md:text-4xl">Menú del día</h1>
-        <input
-          className="input-field w-auto"
-          type="date"
-          value={fecha}
-          onChange={(e) => setFecha(e.target.value)}
-          aria-label="Fecha del menú"
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="btn-secondary" type="button" onClick={() => void copiarUltimo()}>
+            <Icon name="content_copy" className="mr-2" />
+            Copiar el menú del último día
+          </button>
+          <input
+            className="input-field w-auto"
+            type="date"
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
+            aria-label="Fecha del menú"
+          />
+        </div>
       </div>
 
       {error && (
