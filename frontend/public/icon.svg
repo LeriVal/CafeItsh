@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a2d1c"/>
+      <stop offset="1" stop-color="#2a190e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
+  <!-- vapor -->
+  <g fill="none" stroke="#f5b91e" stroke-width="18" stroke-linecap="round">
+    <path d="M200 150c-26-24 22-46 0-70"/>
+    <path d="M256 150c-26-24 22-46 0-70"/>
+    <path d="M312 150c-26-24 22-46 0-70"/>
+  </g>
+  <!-- taza -->
+  <path d="M128 212h244v62a122 122 0 0 1-244 0z" fill="#f7f1ea"/>
+  <path d="M372 236h26a46 46 0 0 1 0 92h-44" fill="none" stroke="#f7f1ea" stroke-width="24" stroke-linecap="round"/>
+  <ellipse cx="250" cy="214" rx="122" ry="18" fill="#8a5230"/>
+  <!-- plato -->
+  <ellipse cx="256" cy="418" rx="168" ry="26" fill="#f5b91e"/>
+  <ellipse cx="256" cy="410" rx="168" ry="26" fill="#ffd25a"/>
+</svg>

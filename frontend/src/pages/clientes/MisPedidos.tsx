@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import ActivarAvisos from '../../components/ActivarAvisos'
 import Icon from '../../components/Icon'
 import StatusBadge from '../../components/StatusBadge'
 import { ApiError } from '../../lib/api'
@@ -100,6 +101,8 @@ export default function MisPedidos() {
           Nuevo pedido
         </Link>
       </div>
+
+      <ActivarAvisos />
 
       {error && (
         <p role="alert" className="input-error">

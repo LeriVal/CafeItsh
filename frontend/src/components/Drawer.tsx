@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import Icon from './Icon'
+import InstalarApp from './InstalarApp'
 
 export interface DrawerLink {
   to: string
@@ -120,8 +121,10 @@ export default function Drawer({
             </NavLink>
           ))}
         </nav>
+        <div className="mt-auto" />
+        <InstalarApp compacto={colapsado} />
         <button
-          className="mx-3 mt-auto mb-4 inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-white/25 font-bold text-white transition duration-150 hover:bg-white/10"
+          className="mx-3 mb-4 inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-white/25 font-bold text-white transition duration-150 hover:bg-white/10"
           type="button"
           onClick={onLogout}
           title="Cerrar sesión"

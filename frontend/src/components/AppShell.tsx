@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import Drawer, { drawerLinksFor } from './Drawer'
 import Icon from './Icon'
+import SinConexion from './SinConexion'
 
 const TITULOS: Record<string, string> = {
   administrador: 'Administración',
@@ -67,6 +68,7 @@ export default function AppShell({
         onToggleColapsar={alternarColapso}
       />
       <div className="min-w-0 flex-1">
+        <SinConexion />
         <main className="w-full p-4 pb-24 md:px-8 md:py-8">{children}</main>
       </div>
       {barra}
