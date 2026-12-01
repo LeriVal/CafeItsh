@@ -46,8 +46,10 @@ export default function ActivarAvisos() {
           <p className="text-sm text-ink-soft">
             {estado === 'activo'
               ? 'Este dispositivo te avisará cuando tu pedido esté listo, aunque tengas la app cerrada.'
-              : estado === 'bloqueado'
-                ? 'Las notificaciones están bloqueadas; actívalas en los ajustes del navegador.'
+              : estado === 'ios_instalar'
+                ? 'En iPhone los avisos solo funcionan con la app instalada: abre este sitio en Safari, toca Compartir, elige «Agregar a pantalla de inicio» y abre la app desde su icono. Después activa los avisos aquí.'
+                : estado === 'bloqueado'
+                  ? 'Las notificaciones están bloqueadas; actívalas en los ajustes del navegador.'
                 : 'Recibe una notificación en este dispositivo cuando tu pedido esté listo.'}
           </p>
           {error && (

@@ -22,10 +22,14 @@ export function estaInstalada(): boolean {
   )
 }
 
-/** Safari de iPhone/iPad no ofrece el aviso de instalación: hay que explicarlo. */
+/**
+ * iPhone y iPad: todos los navegadores (Safari, Chrome, Firefox…) usan el motor de Safari,
+ * no ofrecen el aviso de instalación y solo admiten notificaciones push en la app ya
+ * instalada en la pantalla de inicio. Hay que explicar cómo instalarla.
+ */
 export function esIosSinInstalar(): boolean {
   const ua = navigator.userAgent
-  const ios = /iPad|iPhone|iPod/.test(ua) && !/CriOS|FxiOS/.test(ua)
+  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
   return ios && !estaInstalada()
 }
 

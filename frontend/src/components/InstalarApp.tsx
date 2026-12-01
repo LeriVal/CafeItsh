@@ -22,7 +22,7 @@ export default function InstalarApp({ compacto = false }: { compacto?: boolean }
   }
   return (
     <p className={`mx-4 mb-3 text-xs text-white/70 ${compacto ? 'md:hidden' : ''}`}>
-      Para instalar la app en tu iPhone: toca Compartir y luego «Agregar a pantalla de inicio».
+      Para instalar la app en tu iPhone: ábrela en Safari, toca Compartir y luego «Agregar a pantalla de inicio».
     </p>
   )
 }

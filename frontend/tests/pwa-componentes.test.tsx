@@ -91,6 +91,14 @@ describe('activar avisos de pedido listo', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
+  it('en iPhone sin instalar explica cómo instalar la app en lugar de ocultar el aviso', async () => {
+    estadoPush.mockResolvedValue('ios_instalar')
+    render(<ActivarAvisos />)
+    expect(await screen.findByText(/en iphone los avisos solo funcionan con la app instalada/i)).toBeInTheDocument()
+    expect(screen.getByText(/agregar a pantalla de inicio/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
   it('permite activarlos y pasa a mostrarlos como activos', async () => {
     estadoPush.mockResolvedValueOnce('inactivo').mockResolvedValue('activo')
     activarPush.mockResolvedValue(undefined)

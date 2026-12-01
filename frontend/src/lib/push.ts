@@ -1,7 +1,8 @@
 import { api } from './api'
+import { esIosSinInstalar } from './pwa'
 
 /** Estado de las notificaciones push de este dispositivo (FR-032). */
-export type EstadoPush = 'no_soportado' | 'bloqueado' | 'inactivo' | 'activo'
+export type EstadoPush = 'no_soportado' | 'ios_instalar' | 'bloqueado' | 'inactivo' | 'activo'
 
 export function soportaPush(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -12,6 +13,8 @@ async function registro(): Promise<ServiceWorkerRegistration | undefined> {
 }
 
 export async function estadoPush(): Promise<EstadoPush> {
+  // En iPhone/iPad solo funciona con la app instalada: se explica en vez de ocultar el aviso.
+  if (esIosSinInstalar()) return 'ios_instalar'
   if (!soportaPush()) return 'no_soportado'
   if (Notification.permission === 'denied') return 'bloqueado'
   const reg = await registro()
