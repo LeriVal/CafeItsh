@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { pool } from '../db/pool.js'
+import { notificarUsuario } from './push.js'
 
 export interface Aviso {
   id: number
@@ -37,14 +38,31 @@ function proveedor(): ProveedorAviso {
  * aviso no puede revertir la transición que lo originó (se registra en log).
  */
 export async function crearAvisoListo(pedidoId: number, duenioId: number | null): Promise<void> {
+  if (duenioId === null) return
   try {
-    if (duenioId === null) return
     await proveedor().avisar(pedidoId, duenioId)
   } catch (err) {
     console.error(
       `Aviso de Listo no generado para pedido ${pedidoId}:`,
       err instanceof Error ? err.message : err,
     )
+  }
+  // Además del aviso en la aplicación, notificación push si el cliente la activó (FR-032).
+  await avisarPorPush(pedidoId, duenioId)
+}
+
+async function avisarPorPush(pedidoId: number, duenioId: number): Promise<void> {
+  try {
+    const [rows] = await pool.query('SELECT numero FROM pedido WHERE id = ?', [pedidoId])
+    const numero = (rows as Array<{ numero: string }>)[0]?.numero
+    if (!numero) return
+    await notificarUsuario(duenioId, {
+      titulo: '¡Tu pedido está listo!',
+      cuerpo: `Pedido ${numero}: ya puedes pasar a recogerlo.`,
+      url: '/mis-pedidos',
+    })
+  } catch (err) {
+    console.error(`Push de Listo no enviado para pedido ${pedidoId}:`, err instanceof Error ? err.message : err)
   }
 }
 
