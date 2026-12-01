@@ -76,3 +76,29 @@ El aumento respecto al 28 de noviembre (de 77 a 90 pruebas en el backend y de 36
 **Capturas del recorrido regeneradas.** Las 21 capturas de `docs/evidencias/recorrido/` se regeneraron el 30 de noviembre con el diseño nuevo, siguiendo los mismos pasos del recorrido de la sección 3 (folios `A-20261130-0001` y `M-20261130-0001`, carrito de $55.00, cobro de $50 sobre $43 con cambio de $7.00). A diferencia de las del 28 de noviembre, se tomaron en el entorno local y no en el sitio desplegado, porque no se dispone de las credenciales de producción. Las capturas 07, 08, 09 y 11, que muestran la hora de recogida, se repitieron después de la corrección de zona horaria. La tabla de la sección 3 sigue siendo el registro de la corrida del 28 de noviembre en el sitio desplegado.
 
 **Limitación que se mantiene:** las descripciones de algunos platillos muestran `??` en lugar de acentos por la codificación de los datos de la base local, no por el diseño.
+
+## 6. Mejoras posteriores al MVP (30 de noviembre)
+
+A petición de la autora del proyecto se agregaron a la spec maestra 001 (FR-030 a FR-038), sin crear un sprint nuevo, las funciones siguientes. Cada una tiene pruebas automáticas.
+
+| Función | FR | Qué se verificó |
+|---|---|---|
+| Copiar el menú del último día publicado | FR-030 | Copia precio, especial y disponibilidad, omite platillos inactivos, no duplica y valida fechas |
+| Reporte y corte del día con CSV | FR-031 | Ventas sin cancelados ni pendientes de pago, por tipo, estado y platillo; tiempos promedio; límites del día de México; CSV con BOM |
+| Aviso push de pedido listo | FR-032 | Envío a todos los dispositivos, limpieza de suscripciones muertas, un fallo no afecta al cambio de estado; requiere claves VAPID |
+| Recuperar contraseña | FR-033 | Respuesta idéntica exista o no la cuenta, token de un solo uso con hash y vencimiento, enlace generado por el administrador |
+| Cancelación por el cliente | FR-034 | Solo Pendiente o Pagado, reembolso simulado, 404 para pedidos ajenos y cancelación contra preparación simultáneas |
+| Hora de corte y cupo por franja | FR-035 | Corte, franja llena con sugerencia de la siguiente, cancelar libera lugar y pedidos simultáneos no rebasan el cupo |
+| Pedir de nuevo | FR-036 | Empareja por platillo con el menú de hoy, usa el precio de hoy y avisa lo no disponible |
+| Registro sin revelar cuentas (D-01) | FR-037 | Misma respuesta con correo nuevo o repetido, registros simultáneos sin duplicar |
+| PWA instalable | FR-038 | Manifiesto e iconos, service worker (pantalla sin conexión, sin caché de la API), instalar app y aviso de sin conexión |
+
+**Defecto D-02 cerrado:** `tests/integration/concurrencia-cobros.test.ts` (cobros simultáneos, cambios de estado simultáneos y aislamiento entre pedidos).
+
+**Verificaciones del 30 de noviembre al terminar:** backend 22 archivos y 147 pruebas, frontend 19 archivos y 97 pruebas, `typecheck` y `build` sin errores en ambos.
+
+**Comprobado en el navegador (entorno local):** reporte y configuración del administrador, copiar menú, franjas con cupo en el checkout, cancelar un pedido, «Pedir de nuevo» y las pantallas de recuperación. La PWA se probó con el build de producción: el service worker se registra, guarda solo recursos estáticos (ninguna ruta de la API) y, con el servidor apagado, la app muestra su pantalla propia sin conexión.
+
+**Pendiente de configurar en producción:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (push; se generan con `npm run vapid`) y `SMTP_URL`, `SMTP_FROM` y `APP_URL` (correo de recuperación). Sin ellas el push y el correo quedan desactivados sin error y el resto funciona. Las tablas nuevas se crean solas al arrancar el servidor.
+
+**No verificado:** la entrega real de una notificación push a un dispositivo (se probó con un enviador simulado), el envío real de correo por SMTP y la instalación de la app en un teléfono; requieren las claves y un dispositivo.

@@ -34,6 +34,8 @@ sprint es un subconjunto trazable de ella (historias, FRs y criterios).
 
 > El 2026-11-30, después del cierre del Sprint 7, se aplicó un rediseño de identidad visual (paleta café, tipografía, iconos Material, menú lateral plegable y login con ilustración) sin crear un sprint nuevo. Es un cambio visual sobre las pantallas del Sprint 7 y no agrega funcionalidad; su referencia es `docs/DESIGN.md`.
 
+> El 2026-11-30 también se incorporaron a la spec maestra 001, **sin crear un sprint nuevo**, las mejoras FR-030 a FR-038: copiar el menú del último día, reporte y corte del día con CSV, cancelación por el cliente, hora de corte y cupo por franja, «Pedir de nuevo», recuperación de contraseña, aviso push de pedido listo y PWA instalable. También cerraron los defectos D-01 y D-02 de la matriz de calidad.
+
 > Las fechas son estimadas; se ajustan al calendario real del plantel.
 
 ---

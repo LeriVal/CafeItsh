@@ -33,7 +33,7 @@ mysql -h 127.0.0.1 --default-character-set=utf8mb4 -u cafe_admin -p cafe_itsh < 
 > se guardan corruptos y los cambios de estado fallan. El corredor
 > `npm run db:migrate` ya fuerza utf8mb4.
 
-**Importante:** ejecutar `001` antes que `002`. El `001` crea las tablas; el `002` inserta los datos base (roles, estados, transiciones, platillos y menú de ejemplo).
+**Importante:** ejecutar `001` antes que `002`. Las demás (`003` a `006`) las aplica `npm run db:migrate`; la `006` (tablas `configuracion`, `push_suscripcion` y `restablecer_token`) además se crea sola al arrancar el servidor, así que un despliegue no depende de correrla a mano. El `001` crea las tablas; el `002` inserta los datos base (roles, estados, transiciones, platillos y menú de ejemplo).
 
 Si `mysql` no está en el PATH, usa la ruta completa:
 

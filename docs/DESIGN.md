@@ -178,3 +178,6 @@ Botones con altura de 44-48px y esquinas de 8px.
 "Cafetería de barrio": café caramelo (`primary` #8A5230) y maíz (#F5B91E) sobre crema cálida (#F7F1EA); la barra lateral y la barra inferior móvil son café oscuro (#3B2416) con la sección activa en degradado maíz→naranja. Tipografía: Bricolage Grotesque (títulos, folios) + Figtree (texto) e iconos Material Symbols Rounded. Elementos distintivos: pedidos como *ticket* de mostrador (`.ticket`, línea de corte punteada con muescas), cenefa de granos de café (`.cenefa`) y una ilustración SVG estilo anime de la cafetería en el login (`IlustracionCafeteria`). Los tokens vigentes están en `frontend/src/index.css`.
 
 Todo el sistema es monocromático en café: texto #2B1A10, estados de pedido en tonos café (Pagado #8A5230, Listo #3B2416, Entregado #7A6656). Solo Cancelado y los errores conservan rojo ladrillo (#B8301A) por seguridad semántica.
+
+**Icono de la app (PWA):** taza de café con vapor y plato maíz sobre fondo café (`frontend/public/icon.svg`; versión a sangre `icon-maskable.svg` para los iconos adaptables). Los PNG se generan con `frontend/scripts/generar-iconos.mjs`.
+
