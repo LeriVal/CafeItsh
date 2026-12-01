@@ -16,11 +16,13 @@ export function drawerLinksFor(rol: string): DrawerLink[] {
         { to: '/admin/platillos', label: 'Platillos', icon: 'lunch_dining' },
         { to: '/admin/menu', label: 'Menú del día', icon: 'restaurant_menu' },
         { to: '/admin/usuarios', label: 'Usuarios', icon: 'group' },
+        { to: '/admin/reportes', label: 'Reportes', icon: 'bar_chart' },
       ]
     case 'cajero':
       return [
         { to: '/caja', label: 'Caja', icon: 'point_of_sale' },
         { to: '/caja/entregas', label: 'Entregas', icon: 'local_shipping' },
+        { to: '/caja/corte', label: 'Corte del día', icon: 'bar_chart' },
       ]
     case 'cocinero':
       return [{ to: '/cocina', label: 'Pedidos', icon: 'receipt_long' }]

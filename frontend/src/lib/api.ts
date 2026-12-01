@@ -31,3 +31,19 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return body as T
 }
+
+/** Descarga un archivo (p. ej. CSV) con la sesión actual; lanza ApiError si falla. */
+export async function apiArchivo(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  const res = await fetch(`${API_URL}${path}`, { headers })
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as {
+      error?: { code: string; message: string }
+    } | null
+    const err = body?.error ?? { code: 'NETWORK_ERROR', message: 'No se pudo conectar' }
+    throw new ApiError(res.status, err.code, err.message)
+  }
+  return res.blob()
+}
