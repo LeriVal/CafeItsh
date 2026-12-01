@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
 import { AppError } from '../middlewares/errorHandler.js'
 import { crearAnticipado, leerPorFolio, listarMisPedidos, obtenerPedido } from '../services/pedidos.js'
-import { ProveedorRechazo, pagarPedido } from '../services/pagos.js'
+import { ProveedorRechazo, cancelarPedidoPropio, pagarPedido } from '../services/pagos.js'
 
 const CAMPOS_TARJETA = ['tarjeta', 'numeroTarjeta', 'numero_tarjeta', 'cvv', 'cvc', 'pan', 'vencimiento']
 
@@ -85,4 +85,16 @@ export async function postPagar(req: Request, res: Response): Promise<void> {
     }
     throw err
   }
+}
+
+export async function postCancelar(req: Request, res: Response): Promise<void> {
+  const usuario = req.usuario
+  if (!usuario) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Inicia sesión para continuar')
+  }
+  const resultado = await cancelarPedidoPropio(Number(req.params.id), {
+    id: usuario.id,
+    rol: usuario.rol,
+  })
+  res.json(resultado)
 }

@@ -3,6 +3,7 @@ import type { Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { app } from '../../src/app.js'
 import { pool } from '../../src/db/pool.js'
+import { hoyMx } from '../../src/services/menu.js'
 import { cambiarEstado } from '../../src/services/pedidos.js'
 import { ProveedorRechazo, pagarPedido } from '../../src/services/pagos.js'
 import { hashPassword } from '../../src/services/auth.js'
@@ -95,7 +96,8 @@ beforeAll(async () => {
   otroToken = await loginRobusto(otroCorreo)
   const [rows] = await pool.query(
     `SELECT md.id, md.precio FROM menu_dia md
-     WHERE md.fecha = CURRENT_DATE AND md.disponible = TRUE ORDER BY md.id LIMIT 2`,
+     WHERE md.fecha = ? AND md.disponible = TRUE ORDER BY md.id LIMIT 2`,
+    [hoyMx()],
   )
   const lineas = rows as Array<{ id: number; precio: string }>
   lineaA = lineas[0].id

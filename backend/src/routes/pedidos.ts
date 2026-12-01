@@ -1,5 +1,12 @@
 import { Router } from 'express'
-import { getMios, getPedido, getPorFolio, postPagar, postPedido } from '../controllers/pedidos.js'
+import {
+  getMios,
+  getPedido,
+  getPorFolio,
+  postCancelar,
+  postPagar,
+  postPedido,
+} from '../controllers/pedidos.js'
 import { asyncHandler } from '../middlewares/errorHandler.js'
 import { requireAuth } from '../middlewares/requireAuth.js'
 import { requireRole } from '../middlewares/requireRole.js'
@@ -21,3 +28,4 @@ pedidosRouter.get(
 )
 pedidosRouter.get('/:id', requireAuth, operativoOCaja, asyncHandler(getPedido))
 pedidosRouter.post('/:id/pagar', requireAuth, clienteOAdmin, asyncHandler(postPagar))
+pedidosRouter.post('/:id/cancelar', requireAuth, soloCliente, asyncHandler(postCancelar))

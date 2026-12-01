@@ -3,6 +3,7 @@ import type { Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { app } from '../../src/app.js'
 import { pool } from '../../src/db/pool.js'
+import { hoyMx } from '../../src/services/menu.js'
 import { hashPassword } from '../../src/services/auth.js'
 
 let server: Server
@@ -57,7 +58,8 @@ beforeAll(async () => {
     tokens[rol] = ((await res.json()) as { token: string }).token
   }
   const [rows] = await pool.query(
-    'SELECT md.id FROM menu_dia md WHERE md.fecha = CURRENT_DATE AND md.disponible = TRUE ORDER BY md.id LIMIT 1',
+    'SELECT md.id FROM menu_dia md WHERE md.fecha = ? AND md.disponible = TRUE ORDER BY md.id LIMIT 1',
+    [hoyMx()],
   )
   lineaA = (rows as Array<{ id: number }>)[0].id
 })
