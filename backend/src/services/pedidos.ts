@@ -6,6 +6,7 @@ import { crearAvisoListo } from './notificaciones.js'
 
 export interface DetalleVista {
   menuDiaId: number
+  platilloId: number
   nombre: string
   cantidad: number
   precioUnitario: string
@@ -254,7 +255,7 @@ async function leerPedido(
     | undefined
   if (!base) return null
   const [det] = await conn.query<RowDataPacket[]>(
-    `SELECT d.menu_dia_id AS menuDiaId, p.nombre, d.cantidad, d.precio_unitario AS precioUnitario, d.subtotal
+    `SELECT d.menu_dia_id AS menuDiaId, p.id AS platilloId, p.nombre, d.cantidad, d.precio_unitario AS precioUnitario, d.subtotal
      FROM pedido_detalle d JOIN menu_dia md ON md.id = d.menu_dia_id
      JOIN platillo p ON p.id = md.platillo_id WHERE d.pedido_id = ?`,
     [pedidoId],
@@ -276,12 +277,14 @@ async function leerPedido(
     fechaRecoleccion: fecha,
     detalle: (det as Array<{
       menuDiaId: number
+      platilloId: number
       nombre: string
       cantidad: number
       precioUnitario: string
       subtotal: string
     }>).map((d) => ({
       menuDiaId: d.menuDiaId,
+      platilloId: d.platilloId,
       nombre: d.nombre,
       cantidad: d.cantidad,
       precioUnitario: String(d.precioUnitario),

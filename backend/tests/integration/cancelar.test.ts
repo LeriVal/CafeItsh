@@ -58,9 +58,14 @@ describe('cancelación por el cliente', () => {
     const id = await crearPedido()
     const r = await env.api(`/api/pedidos/${id}/cancelar`, clienteToken, { method: 'POST', body: '{}' })
     expect(r.status).toBe(200)
-    const cuerpo = r.body as { pedido: { estado: string }; reembolso: unknown }
+    const cuerpo = r.body as {
+      pedido: { estado: string; detalle: Array<{ platilloId: number }> }
+      reembolso: unknown
+    }
     expect(cuerpo.pedido.estado).toBe('Cancelado')
     expect(cuerpo.reembolso).toBeNull()
+    // "Pedir de nuevo" (FR-036) empareja por platillo, no por la línea del menú de aquel día.
+    expect(typeof cuerpo.pedido.detalle[0].platilloId).toBe('number')
   })
 
   it('cancela un pedido pagado y reembolsa el total', async () => {

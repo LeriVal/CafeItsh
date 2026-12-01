@@ -119,7 +119,7 @@ export async function crearMostrador(
     await conn.commit()
 
     const [lineas] = await conn.query<RowDataPacket[]>(
-      `SELECT d.menu_dia_id AS menuDiaId, p.nombre, d.cantidad,
+      `SELECT d.menu_dia_id AS menuDiaId, p.id AS platilloId, p.nombre, d.cantidad,
               d.precio_unitario AS precioUnitario, d.subtotal
        FROM pedido_detalle d JOIN menu_dia md ON md.id = d.menu_dia_id
        JOIN platillo p ON p.id = md.platillo_id WHERE d.pedido_id = ?`,
@@ -134,6 +134,7 @@ export async function crearMostrador(
       fechaRecoleccion: null,
       detalle: (lineas as Array<{
         menuDiaId: number
+        platilloId: number
         nombre: string
         cantidad: number
         precioUnitario: string
