@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { getFranjas } from '../controllers/configuracion.js'
 import {
   getMios,
   getPedido,
@@ -18,6 +19,7 @@ const operativoOCaja = requireRole('usuario', 'cajero', 'administrador')
 export const pedidosRouter = Router()
 
 pedidosRouter.post('/', requireAuth, soloCliente, asyncHandler(postPedido))
+pedidosRouter.get('/franjas', requireAuth, soloCliente, asyncHandler(getFranjas))
 // '/mios' y '/folio/...' ANTES de '/:id': si no, caerían en el parámetro id.
 pedidosRouter.get('/mios', requireAuth, clienteOAdmin, asyncHandler(getMios))
 pedidosRouter.get(

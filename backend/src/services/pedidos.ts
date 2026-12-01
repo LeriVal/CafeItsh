@@ -1,6 +1,7 @@
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise'
 import { pool } from '../db/pool.js'
 import { AppError } from '../middlewares/errorHandler.js'
+import { ANTICIPACION_MIN_MS, validarCorteYCupo } from './franjas.js'
 import { hoyMx } from './menu.js'
 import { crearAvisoListo } from './notificaciones.js'
 
@@ -160,7 +161,7 @@ export async function crearAnticipado(
   if (Number.isNaN(recogida.getTime())) {
     throw new AppError(400, 'VALIDATION_ERROR', 'La hora de recogida no es válida')
   }
-  if (recogida.getTime() < Date.now() + 10 * 60 * 1000) {
+  if (recogida.getTime() < Date.now() + ANTICIPACION_MIN_MS) {
     throw new AppError(
       400,
       'VALIDATION_ERROR',
@@ -171,6 +172,7 @@ export async function crearAnticipado(
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
+    await validarCorteYCupo(conn, recogida)
     const hoy = hoyMx()
     const ids = items.map((i) => i.menuDiaId)
     const [rows] = await conn.query<RowDataPacket[]>(

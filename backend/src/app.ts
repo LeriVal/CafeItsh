@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth.js'
 import { avisosRouter } from './routes/avisos.js'
 import { cajaRouter } from './routes/caja.js'
 import { cocinaRouter } from './routes/cocina.js'
+import { configuracionRouter } from './routes/configuracion.js'
 import { menuRouter } from './routes/menu.js'
 import { mostradorRouter } from './routes/mostrador.js'
 import { pedidosRouter } from './routes/pedidos.js'
@@ -88,6 +89,7 @@ app.use('/api/cocina', cocinaRouter)
 app.use('/api/caja', cajaRouter)
 app.use('/api/avisos', avisosRouter)
 app.use('/api/reportes', reportesRouter)
+app.use('/api/configuracion', configuracionRouter)
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Recurso no encontrado' } })

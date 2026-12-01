@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import { pool } from '../src/db/pool.js'
+import { asegurarEsquemaExtra } from '../src/db/esquemaExtra.js'
 import { hoyMx } from '../src/services/menu.js'
 
 /**
@@ -17,4 +18,5 @@ async function asegurarMenuHoy(): Promise<void> {
   // Sin pool.end(): el pool es compartido y cada archivo lo cierra en afterAll.
 }
 
+await asegurarEsquemaExtra()
 await asegurarMenuHoy()
