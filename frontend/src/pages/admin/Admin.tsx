@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import Configuracion from './Configuracion'
 import Inicio from './Inicio'
 import MenuDia from './MenuDia'
 import Platillos from './Platillos'
@@ -13,6 +14,7 @@ export default function Admin() {
       <Route path="menu" element={<MenuDia />} />
       <Route path="usuarios" element={<Usuarios />} />
       <Route path="reportes" element={<ReporteDia />} />
+      <Route path="configuracion" element={<Configuracion />} />
     </Routes>
   )
 }

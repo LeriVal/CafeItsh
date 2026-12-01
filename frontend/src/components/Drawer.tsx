@@ -17,6 +17,7 @@ export function drawerLinksFor(rol: string): DrawerLink[] {
         { to: '/admin/menu', label: 'Menú del día', icon: 'restaurant_menu' },
         { to: '/admin/usuarios', label: 'Usuarios', icon: 'group' },
         { to: '/admin/reportes', label: 'Reportes', icon: 'bar_chart' },
+        { to: '/admin/configuracion', label: 'Configuración', icon: 'tune' },
       ]
     case 'cajero':
       return [

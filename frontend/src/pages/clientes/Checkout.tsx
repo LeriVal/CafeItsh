@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, api } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
+import { fetchFranjas } from '../../lib/configuracion'
+import type { DisponibilidadFranjas } from '../../lib/configuracion'
 
 function aDatetimeLocal(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -16,6 +18,14 @@ export default function Checkout() {
   const [error, setError] = useState<string | null>(null)
   const [pedidoPendiente, setPedidoPendiente] = useState<number | null>(null)
   const [pagando, setPagando] = useState(false)
+  const [franjas, setFranjas] = useState<DisponibilidadFranjas | null>(null)
+
+  useEffect(() => {
+    // Informativo: si falla, el servidor igual valida corte y cupo al confirmar.
+    fetchFranjas()
+      .then(setFranjas)
+      .catch(() => setFranjas(null))
+  }, [])
 
   if (items.length === 0 && pedidoPendiente === null) {
     return (
@@ -127,7 +137,46 @@ export default function Checkout() {
               Hora mínima: {aDatetimeLocal(new Date(Date.now() + 10 * 60_000)).replace('T', ' ')}
             </p>
           </div>
-          <button className="btn-primary" type="submit" disabled={pagando}>
+          {franjas && !franjas.abierto && (
+            <p role="status" className="rounded-lg bg-error-container px-3 py-2 text-sm font-semibold text-error">
+              Los pedidos anticipados cerraron a las {franjas.horaCorte}. Puedes pedir directamente en caja.
+            </p>
+          )}
+          {franjas && franjas.abierto && franjas.cupoPorFranja !== null && (
+            <fieldset>
+              <legend className="input-label">Franjas de recogida disponibles</legend>
+              <div className="flex flex-wrap gap-2">
+                {franjas.franjas.map((f) => {
+                  const inicio = new Date(f.inicio)
+                  const hora = inicio.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+                  const elegida = recogida === aDatetimeLocal(inicio)
+                  return (
+                    <button
+                      key={f.inicio}
+                      type="button"
+                      disabled={f.llena}
+                      aria-pressed={elegida}
+                      aria-label={f.llena ? `${hora}, franja llena` : `${hora}, quedan ${franjas.cupoPorFranja! - f.ocupados} lugares`}
+                      onClick={() => setRecogida(aDatetimeLocal(inicio))}
+                      className={`chip ${
+                        elegida ? 'bg-ink text-white' : 'border-2 border-outline-soft bg-card hover:border-ink'
+                      } ${f.llena ? 'cursor-not-allowed line-through opacity-50' : ''}`}
+                    >
+                      {hora}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="mt-1 text-xs text-ink-soft">
+                Cada franja dura {franjas.franjaMinutos} minutos y admite hasta {franjas.cupoPorFranja} pedidos.
+              </p>
+            </fieldset>
+          )}
+          <button
+            className="btn-primary"
+            type="submit"
+            disabled={pagando || (franjas !== null && !franjas.abierto)}
+          >
             {pagando ? 'Procesando…' : pedidoPendiente !== null ? 'Reintentar pago' : 'Confirmar y pagar'}
           </button>
         </form>
