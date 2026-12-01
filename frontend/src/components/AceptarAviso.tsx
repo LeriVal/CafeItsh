@@ -11,14 +11,29 @@ interface Props {
   onAceptado: (usuario: Usuario) => void
   /** El usuario no acepta; la cuenta nueva se descarta. */
   onRechazado: () => void
+  /**
+   * Mensaje a mostrar si las credenciales no sirven (p. ej. el correo ya tenía cuenta con
+   * otra contraseña). El registro no revela que la cuenta existe (FR-037).
+   */
+  mensajeCredenciales?: string
+  /** Salida cuando las credenciales no sirven y no hay nada que aceptar. */
+  onVolver?: () => void
 }
 
 /** Pantalla de aceptación obligatoria del aviso de privacidad. */
-export default function AceptarAviso({ correo, password, onAceptado, onRechazado }: Props) {
+export default function AceptarAviso({
+  correo,
+  password,
+  onAceptado,
+  onRechazado,
+  mensajeCredenciales,
+  onVolver,
+}: Props) {
   const { aceptarAviso, rechazarAviso } = useAuth()
   const [acepto, setAcepto] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sinAcceso, setSinAcceso] = useState(false)
 
   async function aceptar() {
     setError(null)
@@ -26,7 +41,12 @@ export default function AceptarAviso({ correo, password, onAceptado, onRechazado
     try {
       onAceptado(await aceptarAviso(correo, password))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
+      if (err instanceof ApiError && err.code === 'INVALID_CREDENTIALS' && mensajeCredenciales) {
+        setSinAcceso(true)
+        setError(mensajeCredenciales)
+      } else {
+        setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
+      }
       setBusy(false)
     }
   }
@@ -74,12 +94,20 @@ export default function AceptarAviso({ correo, password, onAceptado, onRechazado
           </p>
         )}
         <div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse">
-          <button className="btn-primary" type="button" disabled={!acepto || busy} onClick={aceptar}>
-            {busy ? 'Procesando…' : 'Aceptar y continuar'}
-          </button>
-          <button className="btn-secondary" type="button" disabled={busy} onClick={rechazar}>
-            No acepto
-          </button>
+          {sinAcceso && onVolver ? (
+            <button className="btn-primary" type="button" onClick={onVolver}>
+              Volver
+            </button>
+          ) : (
+            <>
+              <button className="btn-primary" type="button" disabled={!acepto || busy} onClick={aceptar}>
+                {busy ? 'Procesando…' : 'Aceptar y continuar'}
+              </button>
+              <button className="btn-secondary" type="button" disabled={busy} onClick={rechazar}>
+                No acepto
+              </button>
+            </>
+          )}
         </div>
         </div>
       </div>

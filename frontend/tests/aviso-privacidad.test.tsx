@@ -17,7 +17,7 @@ function respuesta(status: number, body: unknown) {
 }
 
 /** Simula la API; `loginAviso` hace que el login responda AVISO_PENDIENTE. */
-function mockApi(opts: { loginAviso?: boolean } = {}) {
+function mockApi(opts: { loginAviso?: boolean; aceptarInvalido?: boolean } = {}) {
   const llamadas: Llamada[] = []
   vi.stubGlobal(
     'fetch',
@@ -33,6 +33,9 @@ function mockApi(opts: { loginAviso?: boolean } = {}) {
           : respuesta(200, { token: 't', usuario: { id: 1, nombre: 'Ana', correo: 'a@itsh.edu.mx', rol: 'usuario' } })
       }
       if (u.endsWith('/api/auth/aceptar-aviso')) {
+        if (opts.aceptarInvalido) {
+          return respuesta(401, { error: { code: 'INVALID_CREDENTIALS', message: 'Correo o contraseña inválidos' } })
+        }
         return respuesta(200, {
           token: 't',
           usuario: { id: 1, nombre: 'Ana', correo: 'a@itsh.edu.mx', rol: 'usuario' },
@@ -115,6 +118,19 @@ describe('aviso de privacidad', () => {
     expect(await screen.findByText(/no se creó tu cuenta/i)).toBeTruthy()
     expect(llamadas.some((l) => l.url.endsWith('/rechazar-aviso'))).toBe(true)
     expect(localStorage.getItem('itsh.token')).toBeNull()
+  })
+
+  it('FR-037: si el correo ya tenía cuenta no se revela y se ofrece iniciar sesión', async () => {
+    mockApi({ aceptarInvalido: true })
+    renderApp('/registro')
+    const user = await llenarRegistro()
+    await user.click(await screen.findByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /aceptar y continuar/i }))
+    const alerta = await screen.findByRole('alert')
+    expect(alerta.textContent).toMatch(/ya tienes una cuenta con este correo, inicia sesión/i)
+    expect(alerta.textContent).not.toMatch(/ya está registrado/i)
+    await user.click(screen.getByRole('button', { name: 'Volver' }))
+    expect(await screen.findByRole('button', { name: /crear cuenta/i })).toBeTruthy()
   })
 
   it('un login con aviso pendiente muestra el aviso en lugar de entrar', async () => {

@@ -48,6 +48,11 @@ export default function Register() {
           setPassword('')
           setError('No se creó tu cuenta: es necesario aceptar el aviso de privacidad.')
         }}
+        mensajeCredenciales="No pudimos abrir una cuenta con esos datos. Si ya tienes una cuenta con este correo, inicia sesión o recupera tu contraseña."
+        onVolver={() => {
+          setCreada(false)
+          setPassword('')
+        }}
       />
     )
   }
