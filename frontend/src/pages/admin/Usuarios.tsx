@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import Icon from '../../components/Icon'
 import { ApiError, api } from '../../lib/api'
 
 interface Operativo {
@@ -19,6 +20,7 @@ export default function Usuarios() {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [cargando, setCargando] = useState(true)
+  const [enlace, setEnlace] = useState<{ nombre: string; url: string; expiraEn: string } | null>(null)
 
   const cargar = useCallback(async () => {
     try {
@@ -34,6 +36,30 @@ export default function Usuarios() {
   useEffect(() => {
     void cargar()
   }, [cargar])
+
+  async function generarEnlace(u: Operativo) {
+    setError(null)
+    setAviso(null)
+    try {
+      const r = await api<{ enlace: string; expiraEn: string }>(`/api/usuarios/${u.id}/restablecer`, {
+        method: 'POST',
+        body: '{}',
+      })
+      setEnlace({ nombre: u.nombre, url: r.enlace, expiraEn: r.expiraEn })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
+    }
+  }
+
+  async function copiarEnlace() {
+    if (!enlace) return
+    try {
+      await navigator.clipboard.writeText(enlace.url)
+      setAviso('Enlace copiado')
+    } catch {
+      setAviso('No se pudo copiar; selecciónalo y cópialo a mano')
+    }
+  }
 
   async function crear(e: FormEvent) {
     e.preventDefault()
@@ -80,6 +106,32 @@ export default function Usuarios() {
         </p>
       )}
       {aviso && <p className="text-sm text-primary">{aviso}</p>}
+
+      {enlace && (
+        <section className="card border-2 border-primary" aria-label="Enlace de recuperación">
+          <h2 className="font-display text-xl font-bold">Enlace para {enlace.nombre}</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Entrégaselo en persona. Sirve una sola vez y vence a las{' '}
+            {new Date(enlace.expiraEn).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input
+              className="input-field min-w-0 flex-1"
+              readOnly
+              value={enlace.url}
+              aria-label="Enlace de recuperación"
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button className="btn-primary" type="button" onClick={() => void copiarEnlace()}>
+              <Icon name="content_copy" className="mr-1 !text-[20px]" />
+              Copiar
+            </button>
+            <button className="btn-secondary" type="button" onClick={() => setEnlace(null)}>
+              Cerrar
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <h2 className="font-display text-xl font-bold">Crear cajero o cocinero</h2>
@@ -180,13 +232,26 @@ export default function Usuarios() {
                   </td>
                   <td className="p-3">{u.activo ? 'Activa' : 'Deshabilitada'}</td>
                   <td className="p-3">
-                    <button
-                      className="btn-secondary min-h-[44px] text-sm"
-                      type="button"
-                      onClick={() => void cambiar(u.id, { activo: !u.activo })}
-                    >
-                      {u.activo ? 'Deshabilitar' : 'Habilitar'}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        className="btn-secondary min-h-[44px] text-sm"
+                        type="button"
+                        onClick={() => void cambiar(u.id, { activo: !u.activo })}
+                      >
+                        {u.activo ? 'Deshabilitar' : 'Habilitar'}
+                      </button>
+                      {u.activo && (
+                        <button
+                          className="btn-secondary min-h-[44px] text-sm"
+                          type="button"
+                          onClick={() => void generarEnlace(u)}
+                          aria-label={`Generar enlace de recuperación para ${u.nombre}`}
+                        >
+                          <Icon name="key" className="mr-1 !text-[20px]" />
+                          Enlace de acceso
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

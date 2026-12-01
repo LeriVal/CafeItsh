@@ -8,6 +8,8 @@ import { CartProvider } from './lib/carrito'
 import AccessDenied from './pages/auth/AccessDenied'
 import AvisoPrivacidad from './pages/auth/AvisoPrivacidad'
 import Login from './pages/auth/Login'
+import OlvideContrasena from './pages/auth/OlvideContrasena'
+import Restablecer from './pages/auth/Restablecer'
 import Register from './pages/auth/Register'
 import Admin from './pages/admin/Admin'
 import Caja from './pages/caja/Caja'
@@ -36,6 +38,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
+        <Route path="/olvide-contrasena" element={<OlvideContrasena />} />
+        <Route path="/restablecer" element={<Restablecer />} />
         <Route path="/aviso-privacidad" element={<AvisoPrivacidad />} />
         <Route path="/sin-acceso" element={<AccessDenied />} />
         <Route path="/admin/*" element={conRol(['administrador'], <Admin />)} />

@@ -108,6 +108,9 @@ export default function Login() {
           </button>
         </form>
         <p className="mt-4 text-sm text-ink-soft">
+          <Link className="font-bold text-primary" to="/olvide-contrasena">¿Olvidaste tu contraseña?</Link>
+        </p>
+        <p className="mt-2 text-sm text-ink-soft">
           <Link className="font-bold text-primary" to="/aviso-privacidad">Aviso de privacidad</Link>
         </p>
         <p className="mt-2 text-sm text-ink-soft">
