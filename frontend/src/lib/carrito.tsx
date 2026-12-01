@@ -44,6 +44,8 @@ interface CartState {
   quitar: (menuDiaId: number) => void
   fijarCantidad: (menuDiaId: number, cantidad: number) => void
   limpiar: () => void
+  /** Sustituye todo el carrito (p. ej. al repetir un pedido). */
+  reemplazar: (items: CartItem[]) => void
 }
 
 const CartContext = createContext<CartState | null>(null)
@@ -90,6 +92,8 @@ export function CartProvider({ children, initialItems }: { children: ReactNode; 
 
   const limpiar = useCallback(() => setItems([]), [])
 
+  const reemplazar = useCallback((nuevos: CartItem[]) => setItems(nuevos), [])
+
   const { total, conteo } = useMemo(() => {
     return {
       total: items.reduce((acc, i) => acc + i.precio * i.cantidad, 0),
@@ -98,8 +102,8 @@ export function CartProvider({ children, initialItems }: { children: ReactNode; 
   }, [items])
 
   const value = useMemo(
-    () => ({ items, total, conteo, agregar, quitar, fijarCantidad, limpiar }),
-    [items, total, conteo, agregar, quitar, fijarCantidad, limpiar],
+    () => ({ items, total, conteo, agregar, quitar, fijarCantidad, limpiar, reemplazar }),
+    [items, total, conteo, agregar, quitar, fijarCantidad, limpiar, reemplazar],
   )
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

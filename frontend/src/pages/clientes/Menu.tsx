@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
 import { fetchMenu } from '../../lib/menu'
@@ -18,6 +18,7 @@ export default function Menu() {
   const [texto, setTexto] = useState('')
   const [categoria, setCategoria] = useState('')
   const { items, total, conteo, agregar, fijarCantidad } = useCart()
+  const avisoPrevio = (useLocation().state as { aviso?: string } | null)?.aviso ?? null
 
   useEffect(() => {
     fetchMenu()
@@ -60,6 +61,12 @@ export default function Menu() {
         <h1 className="font-display text-4xl font-extrabold">Menú del día</h1>
         <p className="mt-1 text-ink-soft">¡Buen día! Tu café, en buenas manos.</p>
       </div>
+
+      {avisoPrevio && (
+        <p role="status" className="rounded-lg bg-primary-container px-3 py-2 text-sm font-bold text-primary">
+          {avisoPrevio}
+        </p>
+      )}
 
       <div className="flex flex-col gap-3">
         <input

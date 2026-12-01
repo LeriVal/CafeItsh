@@ -2,6 +2,7 @@ import { api } from './api'
 
 export interface DetallePedido {
   menuDiaId: number
+  platilloId: number
   nombre: string
   cantidad: number
   precioUnitario: string
@@ -38,4 +39,14 @@ export function misAvisos(): Promise<{ avisos: Aviso[] }> {
 
 export function marcarVista(avisoId: number): Promise<{ aviso: Aviso }> {
   return api(`/api/avisos/${avisoId}/leida`, { method: 'PATCH' })
+}
+
+export interface ResultadoCancelacion {
+  pedido: MiPedido
+  reembolso: { referencia: string; monto: string } | null
+}
+
+/** El cliente cancela su pedido mientras esté Pendiente o Pagado (FR-034). */
+export function cancelarPedido(id: number): Promise<ResultadoCancelacion> {
+  return api(`/api/pedidos/${id}/cancelar`, { method: 'POST', body: '{}' })
 }
