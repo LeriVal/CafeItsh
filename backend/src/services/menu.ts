@@ -193,3 +193,77 @@ export async function quitarLinea(id: number): Promise<void> {
     throw err
   }
 }
+
+export interface ResultadoCopia {
+  fecha: string
+  desde: string
+  copiadas: number
+  omitidas: number
+  lineas: LineaMenu[]
+}
+
+/**
+ * Arma el menú de `fecha` copiando el del último día publicado anterior (o el
+ * de `desde`). Copia precio, especial y disponibilidad; omite platillos que ya
+ * están ese día o que fueron desactivados en el catálogo (FR-030).
+ */
+export async function copiarMenu(input: { fecha?: unknown; desde?: unknown }): Promise<ResultadoCopia> {
+  const destino = input.fecha === undefined ? hoyMx() : input.fecha
+  const destinoError = validateFecha(destino)
+  if (destinoError) throw new AppError(400, 'VALIDATION_ERROR', destinoError)
+  const hacia = destino as string
+
+  let origen: string
+  if (input.desde !== undefined) {
+    const desdeError = validateFecha(input.desde)
+    if (desdeError) throw new AppError(400, 'VALIDATION_ERROR', desdeError)
+    origen = input.desde as string
+    if (origen === hacia) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'El menú de origen y el de destino son el mismo día')
+    }
+  } else {
+    const [prev] = await pool.query(
+      'SELECT MAX(fecha) AS fecha FROM menu_dia WHERE fecha < ?',
+      [hacia],
+    )
+    const ultima = (prev as Array<{ fecha: Date | string | null }>)[0]?.fecha
+    if (!ultima) {
+      throw new AppError(404, 'NOT_FOUND', 'No hay un menú anterior para copiar')
+    }
+    origen = aFechaDia(ultima)
+  }
+
+  const [fuentes] = await pool.query(
+    `SELECT md.platillo_id, md.precio, md.disponible, md.especial, p.activo
+     FROM menu_dia md JOIN platillo p ON p.id = md.platillo_id WHERE md.fecha = ?`,
+    [origen],
+  )
+  const filas = fuentes as Array<{
+    platillo_id: number
+    precio: string
+    disponible: number
+    especial: number
+    activo: number
+  }>
+  if (filas.length === 0) {
+    throw new AppError(404, 'NOT_FOUND', 'El menú de origen no tiene platillos para copiar')
+  }
+
+  let copiadas = 0
+  let omitidas = 0
+  for (const f of filas) {
+    if (f.activo !== 1) {
+      omitidas += 1
+      continue
+    }
+    const [res] = await pool.query(
+      `INSERT IGNORE INTO menu_dia (fecha, platillo_id, precio, disponible, especial)
+       VALUES (?, ?, ?, ?, ?)`,
+      [hacia, f.platillo_id, f.precio, f.disponible, f.especial],
+    )
+    if ((res as { affectedRows: number }).affectedRows === 1) copiadas += 1
+    else omitidas += 1
+  }
+  const menu = await obtenerMenu(hacia)
+  return { fecha: hacia, desde: origen, copiadas, omitidas, lineas: menu.lineas }
+}

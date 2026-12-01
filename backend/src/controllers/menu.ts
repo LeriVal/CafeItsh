@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import {
   agregarLinea,
+  copiarMenu,
   modificarLinea,
   obtenerMenu,
   quitarLinea,
@@ -29,4 +30,10 @@ export async function deleteLinea(req: Request, res: Response): Promise<void> {
   const id = Number(req.params.id)
   await quitarLinea(id)
   res.status(204).end()
+}
+
+export async function postCopiar(req: Request, res: Response): Promise<void> {
+  const { fecha, desde } = (req.body ?? {}) as Record<string, unknown>
+  const resultado = await copiarMenu({ fecha, desde })
+  res.status(201).json(resultado)
 }
