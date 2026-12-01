@@ -139,15 +139,49 @@ describe('POST /api/auth/register', () => {
     expect((body as { usuario: { rol: string } }).usuario.rol).toBe('usuario')
   })
 
-  it('409 con correo duplicado', async () => {
-    const { status, body } = await api('/api/auth/register', {
+  it('D-01: con un correo ya registrado responde igual que con uno nuevo y no toca la cuenta', async () => {
+    const nuevoOtro = `prueba.registro.otro.${Date.now()}@itsh.edu.mx`
+    const alta = await api('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ nombre: 'Otra', correo: nuevo, password: 'Clave1234' }),
+      body: JSON.stringify({ nombre: 'Alumna Nueva', correo: nuevoOtro, password: 'Clave1234' }),
     })
-    expect(status).toBe(409)
-    expect(body).toEqual({
-      error: { code: 'EMAIL_TAKEN', message: 'Ese correo ya está registrado' },
+    const repetido = await api('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ nombre: 'Intrusa', correo: nuevo, password: 'OtraClave9876' }),
     })
+    expect(repetido.status).toBe(alta.status)
+    expect(Object.keys((repetido.body as { usuario: object }).usuario).sort()).toEqual(
+      Object.keys((alta.body as { usuario: object }).usuario).sort(),
+    )
+    expect(JSON.stringify(repetido.body)).not.toContain('EMAIL_TAKEN')
+    // La cuenta original sigue con su contraseña; la del segundo intento no sirve.
+    const original = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ correo: nuevo, password: 'Clave1234' }),
+    })
+    expect(original.status).toBe(200)
+    const intrusa = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ correo: nuevo, password: 'OtraClave9876' }),
+    })
+    expect(intrusa.status).toBe(401)
+    await pool.query('DELETE FROM usuario WHERE correo = ?', [nuevoOtro])
+  })
+
+  it('dos registros simultáneos del mismo correo no fallan ni duplican la cuenta', async () => {
+    const simultaneo = `prueba.registro.sim.${Date.now()}@itsh.edu.mx`
+    const respuestas = await Promise.all(
+      [1, 2, 3].map(() =>
+        api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ nombre: 'Sim', correo: simultaneo, password: 'Clave1234' }),
+        }),
+      ),
+    )
+    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201])
+    const [filas] = await pool.query('SELECT COUNT(*) AS n FROM usuario WHERE correo = ?', [simultaneo])
+    expect(Number((filas as Array<{ n: number }>)[0].n)).toBe(1)
+    await pool.query('DELETE FROM usuario WHERE correo = ?', [simultaneo])
   })
 
   it('400 con datos inválidos', async () => {

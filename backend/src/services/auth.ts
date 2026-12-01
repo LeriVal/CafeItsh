@@ -60,29 +60,40 @@ const INVALID_CREDENTIALS = 'Correo o contraseña inválidos'
 /**
  * Registra un cliente (alumno/docente). El rol siempre es `usuario`;
  * cualquier rol incluido en la petición se ignora.
+ *
+ * FR-037 (D-01): la respuesta es idéntica si el correo es nuevo o ya existe, para
+ * no revelar qué cuentas existen. Si ya existía no se toca nada; quien ya tiene
+ * cuenta no podrá iniciar sesión con la contraseña nueva y la pantalla le ofrece
+ * iniciar sesión o recuperarla. Por eso la respuesta no incluye el id.
  */
 export async function register(
   nombre: string,
   correo: string,
   password: string,
   rolSolicitado?: unknown,
-): Promise<UsuarioPublico> {
+): Promise<Omit<UsuarioPublico, 'id'>> {
   if (rolSolicitado !== undefined && rolSolicitado !== 'usuario') {
     console.warn('Intento de registro con rol no permitido; se fuerza rol usuario')
   }
   const email = normalizeEmail(correo)
+  const respuesta = { nombre: nombre.trim(), correo: email, rol: 'usuario' as const, activo: true }
+  // Se calcula el hash siempre: así el tiempo de respuesta tampoco delata si el correo existía.
+  const passwordHash = await hashPassword(password)
   const [existing] = await pool.query('SELECT id FROM usuario WHERE correo = ?', [email])
   if ((existing as unknown[]).length > 0) {
-    throw new AppError(409, 'EMAIL_TAKEN', 'Ese correo ya está registrado')
+    return respuesta
   }
-  const passwordHash = await hashPassword(password)
-  const [result] = await pool.query(
-    `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
-     VALUES (?, ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = 'usuario'))`,
-    [nombre.trim(), email, passwordHash],
-  )
-  const id = (result as { insertId: number }).insertId
-  return { id, nombre: nombre.trim(), correo: email, rol: 'usuario', activo: true }
+  try {
+    await pool.query(
+      `INSERT INTO usuario (nombre, correo, password_hash, activo, rol_id)
+       VALUES (?, ?, ?, TRUE, (SELECT id FROM rol WHERE nombre = 'usuario'))`,
+      [nombre.trim(), email, passwordHash],
+    )
+  } catch (err) {
+    // Dos registros simultáneos del mismo correo: el segundo se trata como "ya existía".
+    if ((err as { code?: string }).code !== 'ER_DUP_ENTRY') throw err
+  }
+  return respuesta
 }
 
 /** Valida correo/contraseña y cuenta activa; mismo error en cualquier fallo. */
