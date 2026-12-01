@@ -251,6 +251,45 @@ rechazado.
   app móvil nativa, reseñas/lealtad/promociones ni gestión de
   inventario/proveedores.
 
+#### Mejoras posteriores al MVP (aprobadas el 2026-11-30)
+
+Se incorporan a esta spec maestra, sin crear un sprint nuevo. No amplían
+el alcance prohibido por FR-029.
+
+- **FR-030**: El administrador MUST poder armar el menú de un día copiando
+  el del último día publicado anterior (platillos, precios, especiales y
+  disponibilidad), sin duplicar platillos ya presentes en ese día.
+- **FR-031**: El administrador y el cajero MUST poder consultar un reporte
+  del día (ventas totales, número de pedidos, ventas por tipo, por estado y
+  por platillo, y tiempos promedio de espera y de preparación) y exportarlo
+  a CSV. Los pedidos cancelados MUST NOT sumar en las ventas.
+- **FR-032**: El sistema SHOULD avisar al cliente de que su pedido está
+  "Listo" también fuera de la aplicación mediante una notificación push del
+  navegador, solo si el cliente la activó. Sin ella, el aviso en la
+  aplicación (FR-023) sigue funcionando. Un fallo del envío MUST NOT
+  revertir el cambio de estado.
+- **FR-033**: El sistema MUST permitir recuperar la contraseña: el cliente
+  solicita un enlace de un solo uso con vigencia limitada y la respuesta MUST
+  ser la misma exista o no la cuenta. Además, el administrador MUST poder
+  generar ese enlace para un usuario y entregárselo en persona.
+- **FR-034**: El cliente MUST poder cancelar un pedido anticipado propio
+  mientras esté Pendiente o Pagado (no cuando cocina ya lo empezó). Un pedido
+  pagado cancelado se reembolsa conforme a la política del medio de pago
+  (en este proyecto, simulada) y MUST NOT contar en las ventas.
+- **FR-035**: El administrador MUST poder configurar una hora de corte de
+  pedidos anticipados y un cupo máximo de pedidos por franja de recogida;
+  el sistema MUST rechazar con un mensaje claro los pedidos fuera de la hora
+  de corte o en una franja llena, y MUST mostrar al cliente las franjas
+  disponibles.
+- **FR-036**: El cliente MUST poder repetir un pedido anterior ("Pedir de
+  nuevo"): se cargan en el carrito los platillos que sigan en el menú de hoy
+  y disponibles, indicando cuáles no.
+- **FR-037**: El registro MUST NOT revelar si un correo ya está registrado
+  (defecto D-01): la respuesta es la misma para un correo nuevo o existente.
+- **FR-038**: La aplicación MUST poder instalarse como PWA (manifiesto,
+  iconos y service worker), mostrar una pantalla propia sin conexión y
+  MUST NOT guardar en caché respuestas de la API ni datos de pedidos.
+
 ### Key Entities
 
 - **Usuario**: cuenta con correo, credenciales y un rol; representa a
@@ -302,10 +341,15 @@ rechazado.
 - El pago en línea se procesa mediante un servicio externo; el sistema solo
   guarda la referencia necesaria para validar la transacción.
 - El aviso de "Listo" es al menos visible en la vista de pedidos del
-  cliente y puede apoyarse en un servicio externo; no se asume un canal
-  específico (push/correo/SMS).
+  cliente; además, el cliente puede activar notificaciones push del
+  navegador (FR-032). No se asume correo ni SMS.
+- El envío de correo (recuperación de contraseña) depende de un servicio SMTP
+  configurado por entorno; sin él, el administrador entrega el enlace en
+  persona (FR-033).
 - La cancelación se permite solo antes de la entrega; el tratamiento de
-  reembolsos sigue la política del medio de pago.
+  reembolsos sigue la política del medio de pago. El cliente solo cancela
+  sus pedidos Pendiente o Pagado (FR-034); caja y administración cancelan
+  hasta antes de la entrega.
 - El menú se publica por día; fuera de horario o sin menú publicado, la
   consulta lo indica con mensaje claro en lugar de mostrar datos vacíos.
 - La conectividad del plantel puede ser intermitente; el uso debe seguir
