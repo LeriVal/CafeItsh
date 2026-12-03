@@ -17,7 +17,7 @@
 ## Base de datos
 
 - MySQL 8.0 local: servicio `MySQL80`, `cafe_admin` / `cafeContra`, BD `cafe_itsh` (ver `docs/ejecutar-migraciones.md`).
-- Migraciones: `npm run db:migrate` (idempotente, registra en `schema_migrations`). La `006` (configuración, push, recuperación) además se crea sola al arrancar el servidor y en `tests/setup.ts` (`db/esquemaExtra.ts`); si cambias esas tablas, edita ambos lados. Cuentas operativas: `npm run db:seed` (lee `ADMIN_/CAJA_/COCINA_EMAIL|PASSWORD` del env, no sobrescribe, se niega en producción).
+- Migraciones: `npm run db:migrate` (idempotente, registra en `schema_migrations`). La `006` (configuración, push, recuperación) además se crea sola al arrancar el servidor y en `tests/setup.ts` (`db/esquemaExtra.ts`); si cambias esas tablas, edita ambos lados. Igual la `007` (`platillo.imagen`, FR-039) con `db/esquemaImagen.ts`; las fotos viven en `frontend/public/img/platillos/`. Cuentas operativas: `npm run db:seed` (lee `ADMIN_/CAJA_/COCINA_EMAIL|PASSWORD` del env, no sobrescribe, se niega en producción).
 - Todo (pool, runner, CLI manual) en `utf8mb4`: sin esto, `En preparación` y acentos se corrompen y las transiciones devuelven 500. En CLI usar `--default-character-set=utf8mb4`.
 - `002_seed_inicial.sql` NO es re-ejecutable: duplica `platillo` (sin UNIQUE en nombre). No correrlo a ciegas; si hay duplicados, conservar `MIN(id)` por nombre.
 - Cuentas seed: `admin@` / `caja@` / `cocina@itsh.edu.mx` (`Admin123*`, `Caja123*`, `Cocina123*`). Nunca commitear `backend/.env` (ignorado).

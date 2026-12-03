@@ -261,8 +261,9 @@ el alcance prohibido por FR-029.
   disponibilidad), sin duplicar platillos ya presentes en ese día.
 - **FR-031**: El administrador y el cajero MUST poder consultar un reporte
   del día (ventas totales, número de pedidos, ventas por tipo, por estado y
-  por platillo, y tiempos promedio de espera y de preparación) y exportarlo
-  a CSV. Los pedidos cancelados MUST NOT sumar en las ventas.
+  por platillo, y tiempos promedio de espera y de preparación) y guardarlo
+  como PDF ilustrado o como Excel con diseño (cambio aprobado el 2026-12-02;
+  la API conserva el CSV). Los pedidos cancelados MUST NOT sumar en las ventas.
 - **FR-032**: El sistema SHOULD avisar al cliente de que su pedido está
   "Listo" también fuera de la aplicación mediante una notificación push del
   navegador, solo si el cliente la activó. Sin ella, el aviso en la
@@ -289,6 +290,11 @@ el alcance prohibido por FR-029.
 - **FR-038**: La aplicación MUST poder instalarse como PWA (manifiesto,
   iconos y service worker), mostrar una pantalla propia sin conexión y
   MUST NOT guardar en caché respuestas de la API ni datos de pedidos.
+
+- **FR-039** (aprobado el 2026-12-02): El menú del cliente MUST mostrar una
+  fotografía de cada platillo, con un respaldo visual cuando no tenga, y el
+  administrador MUST poder indicar la imagen de un platillo (ruta `/img/…` o
+  enlace `https`). Las fotos de terceros MUST mostrar sus créditos.
 
 ### Key Entities
 
