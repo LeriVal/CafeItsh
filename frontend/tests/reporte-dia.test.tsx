@@ -74,26 +74,37 @@ describe('reporte del día', () => {
     expect(crear).toHaveBeenCalled()
   })
 
-  it('guarda como PDF abriendo la impresión con la hoja decorada', async () => {
+  it('guarda como PDF descargando el archivo, sin abrir la impresión', async () => {
     const hoy = new Date().toLocaleDateString('en-CA')
+    const pedidos: string[] = []
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...REPORTE, fecha: hoy }) })),
+      vi.fn(async (url: unknown) => {
+        pedidos.push(String(url))
+        return {
+          ok: true,
+          status: 200,
+          blob: async () => new Blob(['%PDF']),
+          json: async () => ({ ...REPORTE, fecha: hoy }),
+        }
+      }),
     )
-    let hoja = ''
-    const imprimir = vi.fn(() => {
-      hoja = document.querySelector('.hoja-impresion')?.textContent ?? ''
-    })
+    const imprimir = vi.fn()
     vi.stubGlobal('print', imprimir)
-    render(<ReporteDia />)
+    let archivo = ''
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      archivo = this.download
+    })
+    Object.defineProperty(URL, 'createObjectURL', { value: vi.fn(() => 'blob:prueba'), configurable: true })
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true })
+    render(<ReporteDia titulo="Corte del día" />)
     const guardar = screen.getByRole('button', { name: /guardar reporte/i })
     await waitFor(() => expect(guardar).toBeEnabled())
     await userEvent.click(guardar)
     await userEvent.click(screen.getByRole('button', { name: /guardar como pdf/i }))
-    await waitFor(() => expect(imprimir).toHaveBeenCalled())
-    expect(hoja).toContain('Cafetería ITSH')
-    expect(hoja).toContain('Café de olla')
-    expect(document.title).toBe(`reporte-${hoy}`)
+    await waitFor(() => expect(archivo).toBe(`reporte-${hoy}.pdf`))
+    expect(pedidos.some((u) => u.includes(`/api/reportes/dia.pdf?fecha=${hoy}&corte=1`))).toBe(true)
+    expect(imprimir).not.toHaveBeenCalled()
   })
 
   it('muestra el error de la API', async () => {

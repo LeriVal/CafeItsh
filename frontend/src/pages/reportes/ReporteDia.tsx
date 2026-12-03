@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import { ApiError } from '../../lib/api'
-import { descargarExcel, fetchReporte } from '../../lib/reportes'
+import { descargarExcel, descargarPdf, fetchReporte } from '../../lib/reportes'
 import type { ReporteDia as Reporte } from '../../lib/reportes'
-import ReporteImprimible from './ReporteImprimible'
 
 function hoyLocal(): string {
   return new Date().toLocaleDateString('en-CA')
@@ -23,24 +22,6 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
   const [cargando, setCargando] = useState(true)
   const [exportando, setExportando] = useState(false)
   const [opciones, setOpciones] = useState(false)
-  const [imprimiendo, setImprimiendo] = useState(false)
-
-  // La hoja se monta solo para imprimir; el nombre del documento es el nombre sugerido del PDF.
-  useEffect(() => {
-    if (!imprimiendo) return
-    const tituloPrevio = document.title
-    document.title = `reporte-${fecha}`
-    document.body.classList.add('imprimiendo-reporte')
-    const terminar = () => setImprimiendo(false)
-    window.addEventListener('afterprint', terminar)
-    const espera = window.setTimeout(() => window.print(), 100)
-    return () => {
-      window.clearTimeout(espera)
-      window.removeEventListener('afterprint', terminar)
-      document.body.classList.remove('imprimiendo-reporte')
-      document.title = tituloPrevio
-    }
-  }, [imprimiendo, fecha])
 
   const cargar = useCallback(async (dia: string) => {
     setCargando(true)
@@ -58,10 +39,11 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
     void cargar(fecha)
   }, [cargar, fecha])
 
-  async function exportar() {
+  async function exportar(formato: 'pdf' | 'excel') {
     setExportando(true)
     try {
-      await descargarExcel(fecha)
+      if (formato === 'pdf') await descargarPdf(fecha, titulo.startsWith('Corte'))
+      else await descargarExcel(fecha)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
     } finally {
@@ -104,7 +86,7 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
                   type="button"
                   onClick={() => {
                     setOpciones(false)
-                    setImprimiendo(true)
+                    void exportar('pdf')
                   }}
                 >
                   <Icon name="picture_as_pdf" className="mr-3 text-error" />
@@ -115,7 +97,7 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
                   type="button"
                   onClick={() => {
                     setOpciones(false)
-                    void exportar()
+                    void exportar('excel')
                   }}
                 >
                   <Icon name="table_view" className="mr-3 text-primary" />
@@ -126,8 +108,6 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
           </div>
         </div>
       </div>
-
-      {imprimiendo && reporte && <ReporteImprimible reporte={reporte} titulo={titulo} />}
 
       {error && (
         <p role="alert" className="input-error">
