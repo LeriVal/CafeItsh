@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { pool } from '../src/db/pool.js'
 import { asegurarEsquemaExtra } from '../src/db/esquemaExtra.js'
+import { asegurarEsquemaImagen } from '../src/db/esquemaImagen.js'
 import { hoyMx } from '../src/services/menu.js'
 
 /**
@@ -19,4 +20,5 @@ async function asegurarMenuHoy(): Promise<void> {
 }
 
 await asegurarEsquemaExtra()
+await asegurarEsquemaImagen()
 await asegurarMenuHoy()

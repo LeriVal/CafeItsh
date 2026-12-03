@@ -13,6 +13,7 @@ export interface LineaMenu {
     nombre: string
     categoria: string | null
     descripcion: string | null
+    imagen: string | null
   }
 }
 
@@ -26,6 +27,7 @@ interface LineaRow {
   nombre: string
   categoria: string | null
   descripcion: string | null
+  imagen: string | null
 }
 
 /** Hoy en el plantel (America/Mexico_City), formato AAAA-MM-DD. */
@@ -56,12 +58,13 @@ function toPublic(row: LineaRow): LineaMenu {
       nombre: row.nombre,
       categoria: row.categoria,
       descripcion: row.descripcion,
+      imagen: row.imagen,
     },
   }
 }
 
 const SELECT_LINEAS = `SELECT md.id, md.fecha, md.precio, md.disponible, md.especial,
-  md.platillo_id, p.nombre, p.categoria, p.descripcion
+  md.platillo_id, p.nombre, p.categoria, p.descripcion, p.imagen
   FROM menu_dia md JOIN platillo p ON p.id = md.platillo_id`
 
 export async function obtenerMenu(fecha?: string): Promise<{ fecha: string; lineas: LineaMenu[] }> {

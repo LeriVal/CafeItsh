@@ -40,6 +40,20 @@ export function validateCategoria(categoria: unknown): string | null {
   return null
 }
 
+/** Foto del platillo: archivo propio bajo /img/ o enlace https (FR-039). */
+export function validateImagen(imagen: unknown): string | null {
+  if (imagen === undefined || imagen === null || imagen === '') {
+    return null
+  }
+  if (typeof imagen !== 'string' || imagen.trim().length > 255) {
+    return 'La imagen no puede exceder 255 caracteres'
+  }
+  if (!/^(\/img\/|https:\/\/)[^\s"'<>\\]+$/.test(imagen.trim())) {
+    return 'La imagen debe ser una ruta que empiece con /img/ o un enlace https://'
+  }
+  return null
+}
+
 export function validatePrecio(precio: unknown): string | null {
   const n = typeof precio === 'string' ? Number(precio) : precio
   if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) {
