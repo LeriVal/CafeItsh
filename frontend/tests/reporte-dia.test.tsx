@@ -41,17 +41,21 @@ describe('reporte del día', () => {
     expect(screen.getByText('Anticipados (1)')).toBeInTheDocument()
   })
 
-  it('exporta el CSV con la fecha elegida', async () => {
+  it('guarda en Excel con la fecha elegida', async () => {
     const pedidos: string[] = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: unknown) => {
         const u = String(url)
         pedidos.push(u)
-        if (u.includes('.csv')) {
+        if (u.includes('.xlsx')) {
           return { ok: true, status: 200, blob: async () => new Blob(['a,b']) }
         }
-        return { ok: true, status: 200, json: async () => REPORTE }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ ...REPORTE, fecha: new Date().toLocaleDateString('en-CA') }),
+        }
       }),
     )
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
@@ -60,11 +64,36 @@ describe('reporte del día', () => {
     Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true })
     render(<ReporteDia titulo="Corte del día" />)
     expect(await screen.findByRole('heading', { name: 'Corte del día' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /exportar csv/i }))
+    const guardar = screen.getByRole('button', { name: /guardar reporte/i })
+    await waitFor(() => expect(guardar).toBeEnabled())
+    await userEvent.click(guardar)
+    await userEvent.click(screen.getByRole('button', { name: /guardar como excel/i }))
     await waitFor(() => {
-      expect(pedidos.some((u) => u.includes('/api/reportes/dia.csv?fecha='))).toBe(true)
+      expect(pedidos.some((u) => u.includes('/api/reportes/dia.xlsx?fecha='))).toBe(true)
     })
     expect(crear).toHaveBeenCalled()
+  })
+
+  it('guarda como PDF abriendo la impresión con la hoja decorada', async () => {
+    const hoy = new Date().toLocaleDateString('en-CA')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...REPORTE, fecha: hoy }) })),
+    )
+    let hoja = ''
+    const imprimir = vi.fn(() => {
+      hoja = document.querySelector('.hoja-impresion')?.textContent ?? ''
+    })
+    vi.stubGlobal('print', imprimir)
+    render(<ReporteDia />)
+    const guardar = screen.getByRole('button', { name: /guardar reporte/i })
+    await waitFor(() => expect(guardar).toBeEnabled())
+    await userEvent.click(guardar)
+    await userEvent.click(screen.getByRole('button', { name: /guardar como pdf/i }))
+    await waitFor(() => expect(imprimir).toHaveBeenCalled())
+    expect(hoja).toContain('Cafetería ITSH')
+    expect(hoja).toContain('Café de olla')
+    expect(document.title).toBe(`reporte-${hoy}`)
   })
 
   it('muestra el error de la API', async () => {

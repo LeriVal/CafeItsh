@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import { ApiError } from '../../lib/api'
-import { descargarCsv, fetchReporte } from '../../lib/reportes'
+import { descargarExcel, fetchReporte } from '../../lib/reportes'
 import type { ReporteDia as Reporte } from '../../lib/reportes'
+import ReporteImprimible from './ReporteImprimible'
 
 function hoyLocal(): string {
   return new Date().toLocaleDateString('en-CA')
@@ -21,6 +22,25 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(true)
   const [exportando, setExportando] = useState(false)
+  const [opciones, setOpciones] = useState(false)
+  const [imprimiendo, setImprimiendo] = useState(false)
+
+  // La hoja se monta solo para imprimir; el nombre del documento es el nombre sugerido del PDF.
+  useEffect(() => {
+    if (!imprimiendo) return
+    const tituloPrevio = document.title
+    document.title = `reporte-${fecha}`
+    document.body.classList.add('imprimiendo-reporte')
+    const terminar = () => setImprimiendo(false)
+    window.addEventListener('afterprint', terminar)
+    const espera = window.setTimeout(() => window.print(), 100)
+    return () => {
+      window.clearTimeout(espera)
+      window.removeEventListener('afterprint', terminar)
+      document.body.classList.remove('imprimiendo-reporte')
+      document.title = tituloPrevio
+    }
+  }, [imprimiendo, fecha])
 
   const cargar = useCallback(async (dia: string) => {
     setCargando(true)
@@ -41,7 +61,7 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
   async function exportar() {
     setExportando(true)
     try {
-      await descargarCsv(fecha)
+      await descargarExcel(fecha)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo conectar')
     } finally {
@@ -62,12 +82,52 @@ export default function ReporteDia({ titulo = 'Reporte del día' }: { titulo?: s
             onChange={(e) => setFecha(e.target.value)}
             aria-label="Fecha del reporte"
           />
-          <button className="btn-secondary" type="button" onClick={() => void exportar()} disabled={exportando}>
-            <Icon name="download" className="mr-2" />
-            Exportar CSV
-          </button>
+          <div
+            className="relative"
+            onKeyDown={(e) => e.key === 'Escape' && setOpciones(false)}
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpciones(false)}
+          >
+            <button
+              className="btn-primary"
+              type="button"
+              aria-expanded={opciones}
+              onClick={() => setOpciones((v) => !v)}
+              disabled={exportando || cargando || !reporte || reporte.fecha !== fecha}
+            >
+              <Icon name="download" className="mr-2" />
+              {exportando ? 'Guardando…' : 'Guardar reporte'}
+            </button>
+            {opciones && (
+              <div className="absolute right-0 z-30 mt-2 flex w-60 flex-col gap-1 rounded-2xl border border-outline-soft bg-card p-2 shadow-lg">
+                <button
+                  className="flex min-h-[44px] cursor-pointer items-center rounded-xl px-3 text-left font-bold hover:bg-primary-container"
+                  type="button"
+                  onClick={() => {
+                    setOpciones(false)
+                    setImprimiendo(true)
+                  }}
+                >
+                  <Icon name="picture_as_pdf" className="mr-3 text-error" />
+                  Guardar como PDF
+                </button>
+                <button
+                  className="flex min-h-[44px] cursor-pointer items-center rounded-xl px-3 text-left font-bold hover:bg-primary-container"
+                  type="button"
+                  onClick={() => {
+                    setOpciones(false)
+                    void exportar()
+                  }}
+                >
+                  <Icon name="table_view" className="mr-3 text-primary" />
+                  Guardar como Excel
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {imprimiendo && reporte && <ReporteImprimible reporte={reporte} titulo={titulo} />}
 
       {error && (
         <p role="alert" className="input-error">

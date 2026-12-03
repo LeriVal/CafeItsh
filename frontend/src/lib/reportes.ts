@@ -17,13 +17,13 @@ export function fetchReporte(fecha: string): Promise<ReporteDia> {
   return api<ReporteDia>(`/api/reportes/dia?fecha=${fecha}`)
 }
 
-/** Descarga el CSV del día y dispara el guardado en el navegador. */
-export async function descargarCsv(fecha: string): Promise<void> {
-  const blob = await apiArchivo(`/api/reportes/dia.csv?fecha=${fecha}`)
+/** Descarga el reporte en Excel y dispara el guardado en el navegador. */
+export async function descargarExcel(fecha: string): Promise<void> {
+  const blob = await apiArchivo(`/api/reportes/dia.xlsx?fecha=${fecha}`)
   const url = URL.createObjectURL(blob)
   const enlace = document.createElement('a')
   enlace.href = url
-  enlace.download = `reporte-${fecha}.csv`
+  enlace.download = `reporte-${fecha}.xlsx`
   document.body.appendChild(enlace)
   enlace.click()
   enlace.remove()
