@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, api } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
+import { fetchMenu } from '../../lib/menu'
+import { avisoDeCambios, sincronizarCarrito } from '../../lib/sincronizarCarrito'
 import { fetchFranjas } from '../../lib/configuracion'
 import type { DisponibilidadFranjas } from '../../lib/configuracion'
 
@@ -12,7 +14,7 @@ function aDatetimeLocal(d: Date): string {
 }
 
 export default function Checkout() {
-  const { items, total, limpiar } = useCart()
+  const { items, total, limpiar, reemplazar } = useCart()
   const navigate = useNavigate()
   const [recogida, setRecogida] = useState(() => aDatetimeLocal(new Date(Date.now() + 30 * 60_000)))
   const [error, setError] = useState<string | null>(null)
@@ -72,10 +74,24 @@ export default function Checkout() {
         await pagar(pedidoPendiente)
         return
       }
+      // Antes de cobrar se revisa contra el menú vigente (p. ej. si cambió el día).
+      let porPedir = items
+      const menu = await fetchMenu().catch(() => null)
+      if (menu && Array.isArray(menu.lineas)) {
+        const r = sincronizarCarrito(items, menu)
+        if (r.cambio) reemplazar(r.items)
+        const aviso = avisoDeCambios(r)
+        if (aviso) {
+          // Cambió lo que se va a cobrar: el cliente lo revisa y vuelve a confirmar.
+          setError(`${aviso} Revisa el resumen y confirma de nuevo.`)
+          return
+        }
+        porPedir = r.items
+      }
       const data = await api<{ pedido: { id: number } }>('/api/pedidos', {
         method: 'POST',
         body: JSON.stringify({
-          items: items.map((i) => ({ menuDiaId: i.menuDiaId, cantidad: i.cantidad })),
+          items: porPedir.map((i) => ({ menuDiaId: i.menuDiaId, cantidad: i.cantidad })),
           fechaRecoleccion: new Date(recogida).toISOString(),
         }),
       })

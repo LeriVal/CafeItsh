@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ApiError } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
 import { fetchMenu } from '../../lib/menu'
+import { avisoDeCambios, sincronizarCarrito } from '../../lib/sincronizarCarrito'
 import type { MenuDia } from '../../lib/menu'
 import FotoPlatillo from '../../components/FotoPlatillo'
 import Icon from '../../components/Icon'
@@ -18,7 +19,8 @@ export default function Menu() {
   const [cargando, setCargando] = useState(true)
   const [texto, setTexto] = useState('')
   const [categoria, setCategoria] = useState('')
-  const { items, total, conteo, agregar, fijarCantidad } = useCart()
+  const { items, total, conteo, agregar, fijarCantidad, reemplazar } = useCart()
+  const [avisoCarrito, setAvisoCarrito] = useState<string | null>(null)
   const avisoPrevio = (useLocation().state as { aviso?: string } | null)?.aviso ?? null
 
   useEffect(() => {
@@ -27,6 +29,15 @@ export default function Menu() {
       .catch((err) => setError(err instanceof ApiError ? err.message : 'No se pudo conectar'))
       .finally(() => setCargando(false))
   }, [])
+
+  // El carrito guardado puede traer líneas de otro día: se pone al corriente con el menú de hoy.
+  useEffect(() => {
+    if (!Array.isArray(menu?.lineas)) return
+    const r = sincronizarCarrito(items, menu)
+    if (!r.cambio) return
+    reemplazar(r.items)
+    setAvisoCarrito(avisoDeCambios(r))
+  }, [menu, items, reemplazar])
 
   if (cargando) return <p className="text-ink-soft">Cargando menú…</p>
 
@@ -62,6 +73,12 @@ export default function Menu() {
         <h1 className="font-display text-4xl font-extrabold">Menú del día</h1>
         <p className="mt-1 text-ink-soft">¡Buen día! Tu café, en buenas manos.</p>
       </div>
+
+      {avisoCarrito && (
+        <p role="status" className="rounded-lg bg-primary-container px-3 py-2 text-sm font-bold text-primary">
+          {avisoCarrito}
+        </p>
+      )}
 
       {avisoPrevio && (
         <p role="status" className="rounded-lg bg-primary-container px-3 py-2 text-sm font-bold text-primary">
