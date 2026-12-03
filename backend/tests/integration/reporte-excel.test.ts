@@ -40,3 +40,22 @@ describe('reporte del día en Excel (FR-031)', () => {
     expect((await pedir(clienteToken)).status).toBe(403)
   })
 })
+
+describe('reporte del día en PDF (FR-031)', () => {
+  const pedirPdf = (token: string) =>
+    fetch(`${env.base}/api/reportes/dia.pdf?fecha=2030-07-15`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+
+  it('lo entrega como archivo adjunto', async () => {
+    const res = await pedirPdf(adminToken)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('application/pdf')
+    expect(res.headers.get('content-disposition')).toContain('attachment; filename="reporte-2030-07-15.pdf"')
+    expect(Buffer.from(await res.arrayBuffer()).subarray(0, 5).toString()).toBe('%PDF-')
+  })
+
+  it('no lo entrega a un cliente', async () => {
+    expect((await pedirPdf(clienteToken)).status).toBe(403)
+  })
+})
