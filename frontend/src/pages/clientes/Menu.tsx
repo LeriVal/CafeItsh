@@ -4,6 +4,7 @@ import { ApiError } from '../../lib/api'
 import { useCart } from '../../lib/carrito'
 import { fetchMenu } from '../../lib/menu'
 import type { MenuDia } from '../../lib/menu'
+import FotoPlatillo from '../../components/FotoPlatillo'
 import Icon from '../../components/Icon'
 
 function formatoPrecio(precio: string): string {
@@ -104,81 +105,94 @@ export default function Menu() {
           <p className="text-ink-soft">Sin resultados para ‘{texto}’.</p>
         </section>
       ) : (
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visibles.map((l) => (
           <article
             key={l.id}
-            className={`card flex flex-col gap-2 transition duration-150 ${l.disponible ? 'hover:border-primary' : 'opacity-60'}`}
+            className={`group card flex flex-col overflow-hidden !p-0 transition duration-150 ${l.disponible ? 'hover:border-primary hover:shadow-lg' : ''}`}
           >
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="font-display text-xl font-bold leading-tight">{l.platillo.nombre}</h2>
+            <div className={`relative ${l.disponible ? '' : 'opacity-60 grayscale'}`}>
+              <FotoPlatillo
+                src={l.platillo.imagen}
+                nombre={l.platillo.nombre}
+                categoria={l.platillo.categoria}
+              />
               {l.especial && (
-                <span className="shrink-0 rounded-md bg-maiz px-2.5 py-1 text-xs font-extrabold text-ink">
+                <span className="absolute left-3 top-3 rounded-md bg-maiz px-2.5 py-1 text-xs font-extrabold text-ink shadow">
                   Especial del día
                 </span>
               )}
             </div>
-            {l.platillo.descripcion && (
-              <p className="text-sm text-ink-soft">{l.platillo.descripcion}</p>
-            )}
-            <div className="mt-auto flex items-center justify-between pt-2">
-              <strong className="font-display text-3xl font-extrabold text-primary">
-                {formatoPrecio(l.precio)}
-              </strong>
-              {l.disponible ? (
-                <span className="text-sm font-bold text-primary">Disponible</span>
-              ) : (
-                <span className="rounded-full bg-outline-soft px-3 py-1 text-xs font-bold text-ink-soft">
-                  No disponible
-                </span>
+            <div className={`flex flex-1 flex-col gap-2 p-4 ${l.disponible ? '' : 'opacity-60'}`}>
+              <h2 className="font-display text-xl font-bold leading-tight">{l.platillo.nombre}</h2>
+              {l.platillo.descripcion && (
+                <p className="text-sm text-ink-soft">{l.platillo.descripcion}</p>
               )}
-            </div>
-            {l.disponible &&
-              (() => {
-                const enCarrito = items.find((i) => i.menuDiaId === l.id)
-                if (!enCarrito) {
+              <div className="mt-auto flex items-center justify-between pt-2">
+                <strong className="font-display text-3xl font-extrabold text-primary">
+                  {formatoPrecio(l.precio)}
+                </strong>
+                {l.disponible ? (
+                  <span className="text-sm font-bold text-primary">Disponible</span>
+                ) : (
+                  <span className="rounded-full bg-outline-soft px-3 py-1 text-xs font-bold text-ink-soft">
+                    No disponible
+                  </span>
+                )}
+              </div>
+              {l.disponible &&
+                (() => {
+                  const enCarrito = items.find((i) => i.menuDiaId === l.id)
+                  if (!enCarrito) {
+                    return (
+                      <button
+                        className="btn-secondary mt-2 min-h-[44px]"
+                        type="button"
+                        onClick={() =>
+                          agregar({ menuDiaId: l.id, nombre: l.platillo.nombre, precio: Number(l.precio) })
+                        }
+                        aria-label={`Agregar ${l.platillo.nombre}`}
+                      >
+                        <Icon name="add_shopping_cart" className="mr-2" />
+                        Agregar
+                      </button>
+                    )
+                  }
                   return (
-                    <button
-                      className="btn-secondary mt-2 min-h-[44px]"
-                      type="button"
-                      onClick={() =>
-                        agregar({ menuDiaId: l.id, nombre: l.platillo.nombre, precio: Number(l.precio) })
-                      }
-                      aria-label={`Agregar ${l.platillo.nombre}`}
-                    >
-                      <Icon name="add_shopping_cart" className="mr-2" />
-                      Agregar
-                    </button>
+                    <div className="mt-2 flex items-center gap-3">
+                      <button
+                        className="btn-secondary min-h-[44px] min-w-[44px]"
+                        type="button"
+                        onClick={() => fijarCantidad(l.id, enCarrito.cantidad - 1)}
+                        aria-label={`Quitar uno de ${l.platillo.nombre}`}
+                      >
+                        <Icon name="remove" />
+                      </button>
+                      <strong aria-label={`Cantidad de ${l.platillo.nombre}`}>
+                        {enCarrito.cantidad}
+                      </strong>
+                      <button
+                        className="btn-secondary min-h-[44px] min-w-[44px]"
+                        type="button"
+                        onClick={() => fijarCantidad(l.id, enCarrito.cantidad + 1)}
+                        aria-label={`Agregar uno más de ${l.platillo.nombre}`}
+                      >
+                        <Icon name="add" />
+                      </button>
+                    </div>
                   )
-                }
-                return (
-                  <div className="mt-2 flex items-center gap-3">
-                    <button
-                      className="btn-secondary min-h-[44px] min-w-[44px]"
-                      type="button"
-                      onClick={() => fijarCantidad(l.id, enCarrito.cantidad - 1)}
-                      aria-label={`Quitar uno de ${l.platillo.nombre}`}
-                    >
-                      <Icon name="remove" />
-                    </button>
-                    <strong aria-label={`Cantidad de ${l.platillo.nombre}`}>
-                      {enCarrito.cantidad}
-                    </strong>
-                    <button
-                      className="btn-secondary min-h-[44px] min-w-[44px]"
-                      type="button"
-                      onClick={() => fijarCantidad(l.id, enCarrito.cantidad + 1)}
-                      aria-label={`Agregar uno más de ${l.platillo.nombre}`}
-                    >
-                      <Icon name="add" />
-                    </button>
-                  </div>
-                )
-              })()}
+                })()}
+            </div>
           </article>
         ))}
       </div>
       )}
+      <p className={`text-xs text-ink-soft ${conteo > 0 ? 'pb-20' : ''}`}>
+        Fotos ilustrativas.{' '}
+        <a className="font-semibold underline" href="/img/platillos/creditos.html" target="_blank" rel="noreferrer">
+          Créditos de las imágenes
+        </a>
+      </p>
       {conteo > 0 && (
         <Link
           to="/pedido/nuevo"

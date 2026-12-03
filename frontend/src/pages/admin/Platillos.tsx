@@ -7,10 +7,11 @@ export interface Platillo {
   nombre: string
   categoria: string | null
   descripcion: string | null
+  imagen?: string | null
   activo: boolean
 }
 
-const emptyForm = { nombre: '', categoria: '', descripcion: '' }
+const emptyForm = { nombre: '', categoria: '', descripcion: '', imagen: '' }
 
 export default function Platillos() {
   const [platillos, setPlatillos] = useState<Platillo[]>([])
@@ -64,6 +65,7 @@ export default function Platillos() {
           nombre: editando.nombre,
           categoria: editando.categoria ?? '',
           descripcion: editando.descripcion ?? '',
+          imagen: editando.imagen ?? '',
         }),
       })
       setEditando(null)
@@ -131,6 +133,16 @@ export default function Platillos() {
               className="input-field"
               value={form.descripcion}
               onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+            />
+          </div>
+          <div className="md:col-span-3">
+            <label className="input-label" htmlFor="p-img">Imagen</label>
+            <input
+              id="p-img"
+              className="input-field"
+              value={form.imagen}
+              onChange={(e) => setForm({ ...form, imagen: e.target.value })}
+              placeholder="/img/platillos/nombre.jpg o https://…"
             />
           </div>
           <div className="md:col-span-3">
@@ -223,6 +235,16 @@ export default function Platillos() {
                 className="input-field"
                 value={editando.descripcion ?? ''}
                 onChange={(e) => setEditando({ ...editando, descripcion: e.target.value })}
+              />
+            </div>
+            <div className="md:col-span-3">
+              <label className="input-label" htmlFor="e-img">Imagen</label>
+              <input
+                id="e-img"
+                className="input-field"
+                value={editando.imagen ?? ''}
+                onChange={(e) => setEditando({ ...editando, imagen: e.target.value })}
+                placeholder="/img/platillos/nombre.jpg o https://…"
               />
             </div>
             <div className="flex gap-2 md:col-span-3">

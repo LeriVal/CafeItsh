@@ -11,6 +11,7 @@ export interface LineaMenuCliente {
     nombre: string
     categoria: string | null
     descripcion: string | null
+    imagen?: string | null
   }
 }
 
